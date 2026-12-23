@@ -5,7 +5,7 @@
 
 ### مشاهده آنلاین
 تمام قسمت‌ها به‌صورت زنده در GitHub Pages قابل مشاهده هستند:
-**➡️ [مشاهده جزوه]([https://YOUR-USERNAME.github.io/Linux-Learning/](https://mehran00programmer.github.io/Linux-Learning/))**
+**➡️ [مشاهده جزوه](https://mehran00programmer.github.io/Linux-Learning/)**
 
 ---
 
