@@ -19,11 +19,11 @@
 
 <header class="doc-header">
   <div class="page">
-    <div class="hero-badge" style="display:inline-block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1.5px;background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.2);padding:4px 12px;border-radius:20px;margin-bottom:14px;">قسمت ۰۲ — جلسه ۲</div>
+    <div class="hero-badge" style="display:inline-block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1.5px;background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.2);padding:4px 12px;border-radius:20px;margin-bottom:14px;">قسمت ۰۲</div>
     <h1 class="doc-title">معماری فایل‌ها و جعبه ابزار <bdi>Linux</bdi></h1>
     <p class="doc-subtitle">
-      کارگاه سیستم‌عامل: مدیریت سیستم فایل، ویرایشگرها و فشرده‌سازی در خط فرمان.
-      در این قسمت فلسفه «همه‌چیز یک فایل است»، معماری Inode، خلق و حذف فایل‌ها، پیوندهای سخت و نرم و دستورات محتوا را بررسی می‌کنیم.
+      در این قسمت وارد قلب سیستم فایل می‌شویم: فلسفه «همه‌چیز یک فایل است»، معماری Inode،
+      ساخت و حذف فایل‌ها، کپی و انتقال، پیوندهای سخت و نرم و خواندن محتوا با ابزارهای خط فرمان.
     </p>
 
     <div class="author-card">
@@ -35,10 +35,6 @@
         github.com/Mehran00programmer
       </a>
     </div>
-
-    <p style="margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--muted);">
-      منبع کارگاه: <bdi>PyVerse</bdi> • <bdi>Instructor: Ali Valizade • Sadjad University</bdi>
-    </p>
   </div>
 </header>
 
@@ -47,47 +43,17 @@
   <aside class="toc-wrap fade-in">
     <div class="toc-header">فهرست مطالب این قسمت</div>
     <ul class="toc-list">
-      <li><a class="toc-link" href="#s1"><span class="num">01</span><span>تغییر زاویه دید: «همه‌چیز» یک فایل است و معماری Inode</span></a></li>
+      <li><a class="toc-link" href="#s1"><span class="num">01</span><span>تغییر زاویه دید: «همه‌چیز یک فایل است» و معماری Inode</span></a></li>
       <li><a class="toc-link" href="#s2"><span class="num">02</span><span>نقشه‌کشی و ساخت‌وساز: خلق دایرکتوری و فایل</span></a></li>
       <li><a class="toc-link" href="#s3"><span class="num">03</span><span>لجستیک لینوکس: کپی، انتقال و تغییر نام</span></a></li>
-      <li><a class="toc-link" href="#s4"><span class="num">04</span><span>ماشین تخریب: حذف فایل‌ها (بدون سطل زباله!)</span></a></li>
+      <li><a class="toc-link" href="#s4"><span class="num">04</span><span>ماشین تخریب: حذف فایل‌ها بدون سطل زباله</span></a></li>
       <li><a class="toc-link" href="#s5"><span class="num">05</span><span>جادوی پیوندها: Hard Link و Soft Link</span></a></li>
-      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>مقایسه فنی و ساخت پیوندها (ln)</span></a></li>
-      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>چشم‌انداز محتوا: دستور cat</span></a></li>
+      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>مقایسه فنی پیوندها و ساخت آن‌ها با ln</span></a></li>
+      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>خواندن محتوا با دستور cat</span></a></li>
     </ul>
   </aside>
 
   <main>
-
-    <!-- ============ SECTION 0 : SESSION LOADER & OBJECTIVES ============ -->
-    <section class="section fade-in" id="s0">
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">Bash — Session 02 Loader</span></div>
-        <pre style="direction:ltr;text-align:left;">user@os-lab:~$ ./session_02.sh
-Loading modules...
-[OK] File Systems
-[OK] Links &amp; Nodes
-[OK] Vim Editor</pre>
-      </div>
-
-      <div class="exercise-box">
-        <div class="exercise-title">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
-            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
-            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
-          </svg>
-          اهداف و سرفصل‌های این جلسه
-        </div>
-        <ol class="exercise-list">
-          <li>درک فلسفه «همه چیز یک فایل است» و معماری <bdi>Inode</bdi></li>
-          <li>تسلط بر ابزارهای خلق، جابجایی و تخریب (<code>mkdir</code>, <code>cp</code>, <code>rm</code>)</li>
-          <li>کشف مکانیزم پیوندهای سخت و نرم (<bdi>Hard vs. Soft Links</bdi>)</li>
-          <li>بقا و برنامه‌نویسی در ویرایشگر قدرتمند <bdi>Vim</bdi></li>
-          <li>بسته‌بندی و فشرده‌سازی پروژه‌ها با <code>tar</code> و <code>gzip</code></li>
-        </ol>
-      </div>
-    </section>
 
     <!-- ============ SECTION 1 ============ -->
     <section class="section fade-in" id="s1">
@@ -97,41 +63,61 @@ Loading modules...
       </div>
 
       <p>
-        در دنیای واقعی (<bdi>Real World</bdi>)، هر انسان یک «اسم» قابل تغییر دارد (مثلاً تابلویی با نام <strong>علی</strong>) و یک «کد ملی» ثابت و یکتا (مثلاً <code>123-456789-0</code>).
-        در دنیای لینوکس (<bdi>Linux World</bdi>) نیز دقیقاً همین‌طور است:
+        قبل از هر دستوری، باید یک تغییر ذهنیت مهم بدهیم. در ویندوز عادت داریم به وسایل مختلف
+        مثل پرینتر، هارد دیسک و فایل متنی به چشم چیزهای کاملاً جدا نگاه کنیم. اما در لینوکس،
+        <strong>همه‌چیز یک فایل است</strong> و همین یکپارچگی، قدرت اصلی این سیستم‌عامل محسوب می‌شود.
+      </p>
+
+      <h3>تشبیه دنیای واقعی و دنیای لینوکس</h3>
+      <p>
+        در دنیای واقعی، هر انسان یک <strong>اسم</strong> دارد (مثلاً «علی») که قابل تغییر است و یک
+        <strong>کد ملی</strong> دارد (مثلاً <code>123-456789-0</code>) که ثابت و یکتاست.
+        سیستم‌عامل لینوکس هم دقیقاً به همین شکل فکر می‌کند:
       </p>
 
       <div class="card-grid">
         <div class="card">
           <div class="card-title">اسم فایل (قابل تغییر)</div>
           <div class="card-desc">
-            سیستم‌عامل کاری به «اسم» فایل ندارد؛ هویت اصلی فایل <bdi>Inode</bdi> است.
-            نام فقط یک برچسب برای انسان است.
+            اسم فقط یک برچسب برای راحتی انسان است. سیستم‌عامل کاری به «اسم» فایل ندارد؛
+            شما می‌توانید اسم فایل را عوض کنید ولی هویت اصلی فایل تغییر نمی‌کند.
           </div>
         </div>
         <div class="card">
-          <div class="card-title">شماره شناسایی یکتا (<bdi>Inode</bdi>)</div>
+          <div class="card-title">هویت اصلی: Inode</div>
           <div class="card-desc">
-            هر فایل یک شماره <bdi>Inode</bdi> منحصربه‌فرد دارد (مثلاً <code>Inode: 2097152</code> برای <code>document.txt</code>).
-            <br><br>
-            <bdi>Metadata &amp; Block Pointers</bdi> اطلاعات فایل و اشاره‌گرهای بلوک‌های داده روی دیسک را نگه می‌دارند.
-            <br><br>
-            <bdi>Symlink / Hardlink</bdi> نیز به <bdi>Inode</bdi> اشاره می‌کنند.
+            هر فایل یک <strong>شماره شناسایی یکتا</strong> به نام <bdi>Inode</bdi> دارد
+            (مثلاً <code>Inode: 2097152</code>). این شماره مثل کد ملی است و مشخص می‌کند
+            داده‌های فایل کجا ذخیره شده‌اند.
           </div>
         </div>
       </div>
 
-      <h3>نمونه‌هایی از «همه‌چیز یک فایل است»</h3>
+      <p>
+        درون هر <bdi>Inode</bdi> دو چیز مهم نگهداری می‌شود:
+      </p>
       <ul>
-        <li><strong>پرینتر شما؟</strong> یک فایل است (در <code>/dev/usb/lp0</code>)</li>
-        <li><strong>هارد دیسک شما؟</strong> یک فایل است (در <code>/dev/sda</code>)</li>
-        <li><strong>دایرکتوری (<bdi>Folder</bdi>)؟</strong> فقط یک فایل متنی است که لیست <bdi>Inode</bdi> فایل‌های دیگر را نگه می‌دارد.</li>
+        <li><strong>متاداده (<bdi>Metadata</bdi>):</strong> اطلاعاتی مثل مالک، سطح دسترسی، حجم و تاریخ تغییر.</li>
+        <li><strong>اشاره‌گرهای بلوک (<bdi>Block Pointers</bdi>):</strong> آدرس بلوک‌های واقعی داده روی دیسک.</li>
+      </ul>
+
+      <p>
+        از طرفی، هم پیوند سخت (<bdi>Hardlink</bdi>) و هم پیوند نرم (<bdi>Symlink</bdi>) در نهایت
+        به همین <bdi>Inode</bdi> اشاره می‌کنند؛ یعنی سیستم فایل یک شبکه منظم از اشاره‌گرهاست.
+      </p>
+
+      <h3>نمونه‌های عجیب اما واقعی</h3>
+      <ul>
+        <li><strong>پرینتر شما؟</strong> یک فایل است؛ در مسیر <code>/dev/usb/lp0</code>.</li>
+        <li><strong>هارد دیسک شما؟</strong> یک فایل است؛ در مسیر <code>/dev/sda</code>.</li>
+        <li><strong>دایرکتوری (پوشه)؟</strong> فقط یک فایل متنی است که لیست <bdi>Inode</bdi> فایل‌های دیگر را نگه می‌دارد.</li>
       </ul>
 
       <div class="callout note">
         <span class="callout-label">نکته کلیدی</span>
         <p>
-          این یکپارچگی یعنی شما با کیبورد، هارد دیسک و یک فایل متنی، دقیقاً با یک نوع زبان و دستور صحبت می‌کنید.
+          این یکپارچگی یعنی شما با کیبورد، هارد دیسک و یک فایل متنی، دقیقاً با یک نوع زبان و
+          دستور صحبت می‌کنید. یادگیری لینوکس یعنی یادگیری همین زبان مشترک.
         </p>
       </div>
     </section>
@@ -143,7 +129,10 @@ Loading modules...
         <h2 class="section-title">نقشه‌کشی و ساخت‌وساز: خلق دایرکتوری و فایل</h2>
       </div>
 
-      <p>ساختار درختی پوشه‌ها و فایل‌ها در این مرحله به شکل زیر است:</p>
+      <p>
+        فرض کنید می‌خواهیم یک پروژه جدید بسازیم. ساختار درختی آن به این شکل خواهد بود:
+      </p>
+
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Directory Tree</span></div>
         <pre style="direction:ltr;text-align:left;">/ (Root)
@@ -155,26 +144,46 @@ Loading modules...
 │           └── main.c</pre>
       </div>
 
-      <h3>ساخت دایرکتوری جدید: <code>mkdir</code></h3>
+      <h3>ساخت دایرکتوری جدید با <code>mkdir</code></h3>
+      <p>
+        دستور <code>mkdir</code> مخفف <bdi>Make Directory</bdi> است. با آن یک پوشه خالی می‌سازید:
+      </p>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ mkdir my_project</pre>
       </div>
-      <p>ساخت دایرکتوری جدید.</p>
 
-      <h3>ساخت مسیرهای تودرتو: <code>mkdir -p</code></h3>
+      <h3>ساخت مسیرهای تودرتو با <code>mkdir -p</code></h3>
+      <p>
+        اگر بخواهید یک مسیر چندسطحی را یکجا بسازید، از سوئیچ <code>-p</code> (<bdi>Parent</bdi>) استفاده کنید.
+        بدون این سوئیچ، اگر پوشه والد وجود نداشته باشد، خطا می‌گیرید:
+      </p>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ mkdir -p my_project/src/components</pre>
       </div>
-      <p>سوئیچ <code>-p (Parent)</code> مسیرهای تودرتو را یکجا می‌سازد.</p>
+      <p>
+        این دستور پوشه‌های <code>my_project</code>، <code>src</code> و در نهایت <code>components</code> را
+        به ترتیب و به صورت خودکار می‌سازد.
+      </p>
 
-      <h3>خلق فایل خالی: <code>touch</code></h3>
+      <h3>خلق فایل خالی با <code>touch</code></h3>
+      <p>
+        با دستور <code>touch</code> یک فایل متنی خالی (با حجم صفر بایت) می‌سازید. اگر فایل از قبل
+        وجود داشته باشد، تاریخ آخرین دسترسی آن را بروزرسانی می‌کند:
+      </p>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ touch main.c</pre>
       </div>
-      <p>فایل متنی خالی خلق می‌کند (یا تاریخ آخرین دسترسی آن را بروزرسانی می‌کند).</p>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          تفاوت <code>mkdir</code> و <code>touch</code> را همیشه به یاد داشته باشید:
+          <code>mkdir</code> برای ساخت <strong>پوشه</strong> و <code>touch</code> برای ساخت <strong>فایل</strong> است.
+        </p>
+      </div>
     </section>
 
     <!-- ============ SECTION 3 ============ -->
@@ -185,6 +194,10 @@ Loading modules...
       </div>
 
       <h3>دستور <code>cp</code> (کپی / Copy)</h3>
+      <p>
+        برای کپی گرفتن از یک فایل یا پوشه از <code>cp</code> استفاده می‌کنیم. در مثال زیر،
+        پوشه <code>scripts</code> از دایرکتوری والد (<code>..</code>) به دایرکتوری فعلی (<code>.</code>) کپی می‌شود:
+      </p>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ cp -r ../scripts .</pre>
@@ -193,37 +206,51 @@ Loading modules...
       <div class="callout warn">
         <span class="callout-label">هشدار</span>
         <p>
-          سوئیچ <code>-r (Recursive)</code> برای کپی کردن یک دایرکتوری با تمام محتویاتش الزامی است.
+          سوئیچ <code>-r</code> (<bdi>Recursive</bdi>) برای کپی کردن یک دایرکتوری با تمام محتویاتش
+          الزامی است. اگر پوشه‌ای را بدون <code>-r</code> کپی کنید، لینوکس خطا می‌دهد.
         </p>
       </div>
 
       <h3>دستور <code>mv</code> (انتقال / Move) — یک ابزار، دو کاربرد</h3>
+      <p>
+        <code>mv</code> یک دستور دوکاره است: هم برای <strong>تغییر نام</strong> و هم برای
+        <strong>جابجایی</strong> فایل و پوشه. تشبیه ساده آن این است که برچسب فایل را عوض می‌کنید
+        یا فایل را از یک اتاق به اتاق دیگر منتقل می‌کنید.
+      </p>
 
       <div class="card-grid">
         <div class="card">
-          <div class="card-title">۱. تغییر نام</div>
+          <div class="card-title">۱. تغییر نام (Rename)</div>
           <div class="card-desc">
             <code>$ mv old_main.c new_main.c</code>
             <br><br>
-            نام فایل از <code>file.txt</code> به <code>new_main.c</code> تغییر می‌کند.
+            فایل <code>file.txt</code> با دستور <code>mv</code> به <code>new_main.c</code> تغییر نام می‌دهد.
           </div>
         </div>
         <div class="card">
-          <div class="card-title">۲. جابجایی</div>
+          <div class="card-title">۲. جابجایی (Move)</div>
           <div class="card-desc">
             <code>$ mv logo.png ../images/</code>
             <br><br>
-            فایل <code>logo.png</code> از <code>source_folder</code> به <code>images/</code> منتقل می‌شود.
+            فایل <code>logo.png</code> از پوشه <code>source_folder</code> به پوشه <code>images/</code> منتقل می‌شود.
           </div>
         </div>
         <div class="card">
-          <div class="card-title">۳. ترکیبی (جابجایی و تغییر نام)</div>
+          <div class="card-title">۳. ترکیبی: جابجایی + تغییر نام</div>
           <div class="card-desc">
             <code>$ mv logo.png ../images/newlogo.png</code>
             <br><br>
-            همزمان فایل جابجا شده و نام آن نیز تغییر می‌کند.
+            همزمان فایل را منتقل کرده و نام آن را هم تغییر می‌دهد.
           </div>
         </div>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          در لینوکس، <code>mv</code> در واقع نام فایل را در دایرکتوری تغییر می‌دهد؛ به همین دلیل
+          بسیار سریع است و داده‌ها را کپی نمی‌کند (در همان پارتیشن).
+        </p>
       </div>
     </section>
 
@@ -238,10 +265,11 @@ Loading modules...
         <span class="callout-label">هشدار جدی</span>
         <p>
           در لینوکس چیزی به نام سطل بازیافت (<bdi>Recycle Bin</bdi>) برای دستور <code>rm</code> وجود ندارد.
-          فایل حذف شده، برای همیشه نابود شده است.
+          فایل حذف شده، برای همیشه نابود شده است. پس قبل از هر حذف، دو بار فکر کنید!
         </p>
       </div>
 
+      <h3>ابزارهای حذف و سوئیچ‌های آن‌ها</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -275,11 +303,23 @@ Loading modules...
         </table>
       </div>
 
+      <h3>مثال خطرناک: <code>rm -rf</code></h3>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash — Danger Zone</span></div>
         <pre style="direction:ltr;text-align:left;">$ rm -rf my_project/</pre>
       </div>
-      <p>حذف بی‌رحمانه کل یک پروژه — با احتیاط استفاده شود.</p>
+      <p>
+        این دستور حذف بی‌رحمانه کل یک پروژه است — با احتیاط استفاده شود. ترکیب <code>-r</code> و
+        <code>-f</code> یعنی «همه‌چیز را بازگشتی و بدون هیچ سؤالی نابود کن».
+      </p>
+
+      <div class="callout note">
+        <span class="callout-label">نکته فنی</span>
+        <p>
+          وقتی یک فایل حذف می‌شود، سیستم فایل نام آن را از دایرکتوری برمی‌دارد و شمارنده پیوند
+          (<bdi>Link Count</bdi>) در Inode کم می‌شود. فقط وقتی این شمارنده صفر شود، داده‌ها آزاد می‌شوند.
+        </p>
+      </div>
     </section>
 
     <!-- ============ SECTION 5 ============ -->
@@ -289,33 +329,37 @@ Loading modules...
         <h2 class="section-title">جادوی پیوندها (Links): دو نام برای یک حقیقت</h2>
       </div>
 
-      <div class="card-grid">
-        <div class="card">
-          <div class="card-title">پیوند سخت (<bdi>Hard Link</bdi>) = دو در ورود به یک اتاق</div>
-          <div class="card-desc">
-            <bdi>File A</bdi> و <bdi>File B</bdi> هر دو به یک اتاق (یک داده و یک <bdi>Inode</bdi>) باز می‌شوند.
-            <br><br>
-            هر دو فایل دقیقاً به یک داده (و یک <bdi>Inode</bdi>) اشاره می‌کنند. اگر یک در را حذف کنید، اتاق از در دیگر همچنان قابل دسترسی است! داده نابود نمی‌شود.
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">پیوند نرم (<bdi>Soft / Symbolic Link</bdi>) = تابلوی راهنما</div>
-          <div class="card-desc">
-            تابلوی راهنما (<bdi>Shortcut to File</bdi>) فقط آدرس فایل اصلی (<bdi>Original File</bdi>) را دارد.
-            <br><br>
-            اگر ساختمان اصلی تخریب شود، تابلو به یک مخروبه اشاره می‌کند و می‌شکند (<bdi>Broken Link</bdi>).
-          </div>
-        </div>
-      </div>
+      <h3>پیوند سخت (<bdi>Hard Link</bdi>) = دو در ورود به یک اتاق</h3>
+      <p>
+        تصور کنید یک اتاق دارید که دو درِ ورودی مجزا دارد: یکی با تابلوی <bdi>File A</bdi> و دیگری با
+        تابلوی <bdi>File B</bdi>. هر دو در به یک اتاق واحد باز می‌شوند.
+      </p>
+      <ul>
+        <li>هر دو فایل دقیقاً به یک داده و یک <bdi>Inode</bdi> اشاره می‌کنند.</li>
+        <li>اگر یک در را حذف کنید، اتاق از درِ دیگر همچنان قابل دسترسی است و داده نابود نمی‌شود.</li>
+        <li>حتی اگر اسم یکی را عوض کنید، باز هم به همان داده اشاره می‌کند.</li>
+      </ul>
+
+      <h3>پیوند نرم (<bdi>Soft / Symbolic Link</bdi>) = تابلوی راهنما</h3>
+      <p>
+        پیوند نرم مثل یک تابلوی راهنما یا شورتکات است که روی آن نوشته شده:
+        <bdi>Shortcut to File</bdi>. این تابلو فقط آدرس فایل اصلی (<bdi>Original File</bdi>) را دارد.
+      </p>
+      <ul>
+        <li>پیوند نرم یک فایل مستقل با Inode مخصوص به خود است.</li>
+        <li>اگر ساختمان اصلی (فایل مقصد) تخریب شود، تابلو به یک مخروبه اشاره می‌کند و می‌شکند (<bdi>Broken Link</bdi>).</li>
+        <li>می‌تواند بین درایوها و پارتیشن‌های مختلف ساخته شود.</li>
+      </ul>
     </section>
 
     <!-- ============ SECTION 6 ============ -->
     <section class="section fade-in" id="s6">
       <div class="section-head">
         <span class="section-num">06</span>
-        <h2 class="section-title">مقایسه فنی و ساخت پیوندها (<code>ln</code>)</h2>
+        <h2 class="section-title">مقایسه فنی پیوندها و ساخت آن‌ها با <code>ln</code></h2>
       </div>
 
+      <h3>جدول مقایسه Hard Link و Soft Link</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -327,7 +371,7 @@ Loading modules...
           </thead>
           <tbody>
             <tr>
-              <td>شماره <bdi>Inode</bdi></td>
+              <td>شماره Inode</td>
               <td>دقیقاً یکسان با فایل اصلی</td>
               <td>متفاوت (هویت مستقل دارد)</td>
             </tr>
@@ -350,6 +394,7 @@ Loading modules...
         </table>
       </div>
 
+      <h3>ساخت پیوندها با دستور <code>ln</code></h3>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;"># ساخت پیوند سخت
@@ -362,12 +407,11 @@ $ ln -s main.c main_soft.c
 $ ls -li</pre>
       </div>
 
-      <div class="callout note">
-        <span class="callout-label">نکته</span>
-        <p>
-          دستور <code>ln</code> برای ایجاد پیوندها استفاده می‌شود. سوئیچ <code>-s</code> برای پیوند نرم الزامی است.
-        </p>
-      </div>
+      <ul>
+        <li>دستور <code>ln</code> برای ایجاد پیوندها استفاده می‌شود.</li>
+        <li>سوئیچ <code>-s</code> برای پیوند نرم الزامی است (<bdi>s</bdi> مخفف <bdi>symbolic</bdi>).</li>
+        <li>با <code>ls -li</code> می‌توانید شماره Inode را ببینید: برای Hard Link یکسان و برای Soft Link متفاوت است.</li>
+      </ul>
     </section>
 
     <!-- ============ SECTION 7 ============ -->
@@ -378,7 +422,8 @@ $ ls -li</pre>
       </div>
 
       <p>
-        نام این دستور از <bdi>concatenate</bdi> (به هم چسباندن) می‌آید. وظیفه آن خواندن محتوای یک یا چند فایل و پمپاژ آن روی خروجی ترمینال است.
+        نام این دستور از <bdi>concatenate</bdi> (به هم چسباندن) می‌آید. وظیفه آن خواندن محتوای
+        یک یا چند فایل و پمپاژ آن روی خروجی ترمینال است.
       </p>
 
       <h3>چاپ سریع محتوای یک فایل</h3>
@@ -386,21 +431,47 @@ $ ls -li</pre>
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ cat main.c</pre>
       </div>
-      <p>چاپ سریع محتوای یک فایل.</p>
 
       <h3>چسباندن و نمایش دو فایل پشت سر هم</h3>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ cat file1.txt file2.txt</pre>
       </div>
-      <p>چسباندن و نمایش دو فایل پشت سر هم (<bdi>concatenate</bdi>).</p>
 
-      <h3>شماره‌گذاری خطوط</h3>
+      <h3>شماره‌گذاری خطوط برای دیباگ</h3>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ cat -n main.c</pre>
       </div>
-      <p>سوئیچ <code>-n</code> خطوط را شماره چاپ می‌کند — ایده‌آل برای دیباگ.</p>
+      <p>
+        سوئیچ <code>-n</code> خطوط را شماره‌گذاری می‌کند — ایده‌آل برای پیدا کردن خطا در کد و دیباگ.
+      </p>
+
+      <div class="callout warn">
+        <span class="callout-label">هشدار</span>
+        <p>
+          از <code>cat</code> برای فایل‌های خیلی بزرگ یا فایل‌های باینری استفاده نکنید؛
+          خروجی ترمینال را پر از کاراکترهای نامفهوم می‌کند. برای فایل‌های بزرگ از
+          <code>less</code> یا <code>head</code>/<code>tail</code> استفاده کنید.
+        </p>
+      </div>
+
+      <div class="exercise-box">
+        <div class="exercise-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
+            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
+            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
+          </svg>
+          ماموریت‌های این هفته
+        </div>
+        <ol class="exercise-list">
+          <li><strong>ساخت ساختار پروژه:</strong> با <code>mkdir -p</code> پوشه‌ای به نام <code>lab02/src/components</code> بسازید و با <code>touch</code> یک فایل <code>main.c</code> داخل آن ایجاد کنید. سپس با <code>ls -li</code> شماره Inode آن را ثبت کنید.</li>
+          <li><strong>آزمایش پیوندها:</strong> از فایل <code>main.c</code> یک Hard Link (با <code>ln</code>) و یک Soft Link (با <code>ln -s</code>) بسازید. با <code>ls -li</code> مقایسه کنید کدام Inode یکسان و کدام متفاوت است. سپس فایل اصلی را حذف کنید و ببینید کدام لینک همچنان کار می‌کند و کدام می‌شکند.</li>
+          <li><strong>تمرین حذف ایمن:</strong> یک پوشه موقت بسازید و با <code>rm -ri</code> (ترکیب <code>-r</code> و <code>-i</code>) آن را حذف کنید. تفاوت آن را با <code>rm -rf</code> در یک جمله توضیح دهید.</li>
+          <li><strong>کار با cat:</strong> یک فایل متنی چندخطی بسازید و با <code>cat -n</code> آن را شماره‌گذاری و چاپ کنید. سپس دو فایل را با یک دستور <code>cat</code> پشت سر هم نمایش دهید.</li>
+        </ol>
+      </div>
     </section>
 
     <nav class="part-nav">
