@@ -55,6 +55,36 @@
 
   <main>
 
+    <!-- ============ SECTION 0 : LOADER & OBJECTIVES ============ -->
+    <section class="section fade-in" id="s0">
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash — Session 02</span></div>
+        <pre style="direction:ltr;text-align:left;">user@os-lab:~$ ./session_02.sh
+Loading modules...
+[OK] File Systems
+[OK] Links &amp; Nodes
+[OK] Vim Editor</pre>
+      </div>
+
+      <div class="exercise-box">
+        <div class="exercise-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
+            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
+            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
+          </svg>
+          اهداف و سرفصل‌های این جلسه
+        </div>
+        <ol class="exercise-list">
+          <li>درک فلسفه «همه چیز یک فایل است» و معماری <bdi>Inode</bdi></li>
+          <li>تسلط بر ابزارهای خلق، جابجایی و تخریب (<code>mkdir</code>, <code>cp</code>, <code>rm</code>)</li>
+          <li>کشف مکانیزم پیوندهای سخت و نرم (<bdi>Hard vs. Soft Links</bdi>)</li>
+          <li>بقا و برنامه‌نویسی در ویرایشگر قدرتمند <bdi>Vim</bdi></li>
+          <li>بسته‌بندی و فشرده‌سازی پروژه‌ها با <code>tar</code> و <code>gzip</code></li>
+        </ol>
+      </div>
+    </section>
+
     <!-- ============ SECTION 1 ============ -->
     <section class="section fade-in" id="s1">
       <div class="section-head">
@@ -466,12 +496,64 @@ $ ls -li</pre>
           ماموریت‌های این هفته
         </div>
         <ol class="exercise-list">
-          <li><strong>ساخت ساختار پروژه:</strong> با <code>mkdir -p</code> پوشه‌ای به نام <code>lab02/src/components</code> بسازید و با <code>touch</code> یک فایل <code>main.c</code> داخل آن ایجاد کنید. سپس با <code>ls -li</code> شماره Inode آن را ثبت کنید.</li>
-          <li><strong>آزمایش پیوندها:</strong> از فایل <code>main.c</code> یک Hard Link (با <code>ln</code>) و یک Soft Link (با <code>ln -s</code>) بسازید. با <code>ls -li</code> مقایسه کنید کدام Inode یکسان و کدام متفاوت است. سپس فایل اصلی را حذف کنید و ببینید کدام لینک همچنان کار می‌کند و کدام می‌شکند.</li>
-          <li><strong>تمرین حذف ایمن:</strong> یک پوشه موقت بسازید و با <code>rm -ri</code> (ترکیب <code>-r</code> و <code>-i</code>) آن را حذف کنید. تفاوت آن را با <code>rm -rf</code> در یک جمله توضیح دهید.</li>
-          <li><strong>کار با cat:</strong> یک فایل متنی چندخطی بسازید و با <code>cat -n</code> آن را شماره‌گذاری و چاپ کنید. سپس دو فایل را با یک دستور <code>cat</code> پشت سر هم نمایش دهید.</li>
+          <li><strong>ساخت ساختار پروژه و بررسی Inode:</strong> با <code>mkdir -p</code> پوشه‌ای به نام <code>lab02/src/components</code> بسازید و با <code>touch</code> یک فایل <code>main.c</code> در آن ایجاد کنید. سپس با <code>ls -li</code> شماره Inode آن را ثبت کنید.</li>
+          <li><strong>آزمایش پیوندهای سخت و نرم:</strong> از فایل <code>main.c</code> یک Hard Link (با <code>ln</code>) و یک Soft Link (با <code>ln -s</code>) بسازید. با <code>ls -li</code> مقایسه کنید کدام Inode یکسان و کدام متفاوت است. سپس فایل اصلی را حذف کنید و ببینید کدام لینک همچنان کار می‌کند و کدام می‌شکند.</li>
+          <li><strong>خواندن با cat و حذف ایمن:</strong> یک فایل متنی چندخطی بسازید و با <code>cat -n</code> آن را شماره‌گذاری و چاپ کنید. سپس دو فایل را با یک دستور <code>cat</code> پشت سر هم نمایش دهید و در نهایت یک پوشه موقت را با <code>rm -ri</code> (تعاملی و ایمن) پاک کنید.</li>
         </ol>
       </div>
+
+      <!-- ============ ANSWER BOX (NEW) ============ -->
+      <div class="exercise-box" style="border-color: rgba(63,185,80,0.35);">
+        <div class="exercise-title" style="color: #3fb950;">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 8.5l4 4 8-9"/>
+          </svg>
+          پاسخ ماموریت‌ها
+        </div>
+        <ol class="exercise-list">
+          <li><strong>پاسخ ماموریت ۱ — ساخت ساختار پروژه و بررسی Inode:</strong>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+              <pre style="direction:ltr;text-align:left;">$ mkdir -p lab02/src/components
+$ touch lab02/src/components/main.c
+$ ls -li lab02/src/components/main.c</pre>
+            </div>
+            <p>
+              در خروجی <code>ls -li</code>، عدد ستون اول همان شماره <bdi>Inode</bdi> است. این عدد برای فایل <code>main.c</code> یکتاست و هویت واقعی فایل را مشخص می‌کند. اگر فایل را تغییر نام دهید، این عدد تغییری نمی‌کند.
+            </p>
+          </li>
+
+          <li><strong>پاسخ ماموریت ۲ — آزمایش پیوندهای سخت و نرم:</strong>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+              <pre style="direction:ltr;text-align:left;">$ ln main.c main_hard.c
+$ ln -s main.c main_soft.c
+$ ls -li
+$ rm main.c
+$ ls -li
+$ cat main_hard.c
+$ cat main_soft.c</pre>
+            </div>
+            <p>
+              پس از اجرای <code>ls -li</code>، مشاهده می‌کنید که <code>main_hard.c</code> دقیقاً همان شماره <bdi>Inode</bdi> فایل <code>main.c</code> را دارد، اما <code>main_soft.c</code> شماره <bdi>Inode</bdi> متفاوتی دارد. بعد از حذف <code>main.c</code>، فایل <code>main_hard.c</code> همچنان سالم و قابل خواندن است (چون داده هنوز توسط لینک سخت نگه داشته می‌شود)، اما <code>main_soft.c</code> به یک <bdi>Broken Link</bdi> تبدیل می‌شود و خطای «فایل یافت نشد» می‌دهد.
+            </p>
+          </li>
+
+          <li><strong>پاسخ ماموریت ۳ — خواندن با cat و حذف ایمن:</strong>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+              <pre style="direction:ltr;text-align:left;">$ cat -n main.c
+$ cat file1.txt file2.txt
+$ rm -ri temp_folder/</pre>
+            </div>
+            <p>
+              دستور <code>cat -n main.c</code> محتوای فایل را همراه با شماره خطوط چاپ می‌کند که برای دیباگ بسیار مفید است. دستور <code>cat file1.txt file2.txt</code> محتوای هر دو فایل را پشت سر هم و بدون فاصله روی صفحه نمایش می‌دهد. در پایان، <code>rm -ri</code> به دلیل سوئیچ <code>-i</code> قبل از حذف هر فایل و پوشه از شما تأیید می‌گیرد و برخلاف <code>rm -rf</code> کاملاً ایمن و تعاملی است.
+            </p>
+          </li>
+        </ol>
+      </div>
+      <!-- ============ END ANSWER BOX ============ -->
+
     </section>
 
     <nav class="part-nav">
