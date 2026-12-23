@@ -486,6 +486,7 @@ $ ls -li</pre>
         </p>
       </div>
 
+      <!-- ============ EXERCISE BOX : EXACT 3 CHALLENGES ============ -->
       <div class="exercise-box">
         <div class="exercise-title">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -493,61 +494,76 @@ $ ls -li</pre>
             <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
             <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
           </svg>
-          ماموریت‌های این هفته
+          چالش‌های هفته آینده (Homework)
         </div>
         <ol class="exercise-list">
-          <li><strong>ساخت ساختار پروژه و بررسی Inode:</strong> با <code>mkdir -p</code> پوشه‌ای به نام <code>lab02/src/components</code> بسازید و با <code>touch</code> یک فایل <code>main.c</code> در آن ایجاد کنید. سپس با <code>ls -li</code> شماره Inode آن را ثبت کنید.</li>
-          <li><strong>آزمایش پیوندهای سخت و نرم:</strong> از فایل <code>main.c</code> یک Hard Link (با <code>ln</code>) و یک Soft Link (با <code>ln -s</code>) بسازید. با <code>ls -li</code> مقایسه کنید کدام Inode یکسان و کدام متفاوت است. سپس فایل اصلی را حذف کنید و ببینید کدام لینک همچنان کار می‌کند و کدام می‌شکند.</li>
-          <li><strong>خواندن با cat و حذف ایمن:</strong> یک فایل متنی چندخطی بسازید و با <code>cat -n</code> آن را شماره‌گذاری و چاپ کنید. سپس دو فایل را با یک دستور <code>cat</code> پشت سر هم نمایش دهید و در نهایت یک پوشه موقت را با <code>rm -ri</code> (تعاملی و ایمن) پاک کنید.</li>
+          <li><strong>چالش ۱: معمار یک‌خطی</strong> — فقط با یک دستور <code>mkdir</code>، این ساختار درختی را دقیقاً ایجاد کنید:
+            <pre style="direction:ltr;text-align:left;background:rgba(110,118,129,0.12);padding:12px 16px;border-radius:8px;margin-top:10px;font-family:var(--mono);font-size:13px;line-height:1.7;">
+project/
+└── assets/
+    ├── css/
+    ├── pages/
+    └── py/</pre>
+          </li>
+          <li><strong>چالش ۲: آزمایشگاه پیوندها</strong> — فایل <code>info.txt</code> را بسازید. یک هارد لینک (<code>_h</code>) و یک سافت لینک (<code>_s</code>) ایجاد کنید. فایل اصلی را با <code>rm</code> پاک کنید. با دستور <code>cat</code> محتوای دو لینک را چک کنید. چه می‌بینید و چرا؟</li>
+          <li><strong>چالش ۳: جستجو در کتابخانه</strong> — با استفاده از دستور <code>man rm</code> در ترمینال، بگردید و سوئیچی را پیدا کنید که برای «حذف اجباری و بدون تایید» استفاده می‌شود.</li>
         </ol>
       </div>
 
-      <!-- ============ ANSWER BOX (NEW) ============ -->
+      <!-- ============ ANSWER BOX ============ -->
       <div class="exercise-box" style="border-color: rgba(63,185,80,0.35);">
         <div class="exercise-title" style="color: #3fb950;">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 8.5l4 4 8-9"/>
           </svg>
-          پاسخ ماموریت‌ها
+          پاسخ چالش‌ها
         </div>
         <ol class="exercise-list">
-          <li><strong>پاسخ ماموریت ۱ — ساخت ساختار پروژه و بررسی Inode:</strong>
+          <li><strong>پاسخ چالش ۱: معمار یک‌خطی</strong>
             <div class="code-block" style="margin-top:10px;">
               <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-              <pre style="direction:ltr;text-align:left;">$ mkdir -p lab02/src/components
-$ touch lab02/src/components/main.c
-$ ls -li lab02/src/components/main.c</pre>
+              <pre style="direction:ltr;text-align:left;">$ mkdir -p project/assets/{css,pages,py}</pre>
             </div>
             <p>
-              در خروجی <code>ls -li</code>، عدد ستون اول همان شماره <bdi>Inode</bdi> است. این عدد برای فایل <code>main.c</code> یکتاست و هویت واقعی فایل را مشخص می‌کند. اگر فایل را تغییر نام دهید، این عدد تغییری نمی‌کند.
+              با استفاده از سوئیچ <code>-p</code> همه پوشه‌های والد در صورت نبودن ساخته می‌شوند و با آکولاد <code>{css,pages,py}</code> (Brace Expansion) هر سه زیرشاخه در یک دستور و به‌طور همزمان زیر <code>project/assets/</code> ایجاد می‌شوند. اگر بخواهید بدون آکولاد بنویسید، معادل آن چنین است:
+            </p>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash — Alternative</span></div>
+              <pre style="direction:ltr;text-align:left;">$ mkdir -p project/assets/css project/assets/pages project/assets/py</pre>
+            </div>
+          </li>
+
+          <li><strong>پاسخ چالش ۲: آزمایشگاه پیوندها</strong>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+              <pre style="direction:ltr;text-align:left;">$ echo "Hello Linux" > info.txt
+$ ln info.txt info_h
+$ ln -s info.txt info_s
+$ rm info.txt
+$ cat info_h
+Hello Linux
+$ cat info_s
+cat: info_s: No such file or directory</pre>
+            </div>
+            <p>
+              <strong>چه می‌بینیم؟</strong> لینک سخت (<code>info_h</code>) محتوای فایل را همچنان نشان می‌دهد، اما لینک نرم (<code>info_s</code>) خطای «فایل وجود ندارد» می‌دهد.
+            </p>
+            <p>
+              <strong>چرا؟</strong> هارد لینک (<code>info_h</code>) دقیقاً به همان <bdi>Inode</bdi> و داده‌های فایل اصلی اشاره می‌کند. وقتی <code>info.txt</code> را حذف می‌کنیم، فقط یکی از نام‌های آن حذف شده و شمارنده پیوند از ۲ به ۱ می‌رسد؛ بنابراین داده هنوز زنده است و از طریق <code>info_h</code> قابل دسترسی است. اما سافت لینک (<code>info_s</code>) فقط یک مسیر متنی به نام <code>info.txt</code> است؛ چون فایل مقصد دیگر وجود ندارد، سافت لینک می‌شکند (<bdi>Broken Link</bdi>).
             </p>
           </li>
 
-          <li><strong>پاسخ ماموریت ۲ — آزمایش پیوندهای سخت و نرم:</strong>
-            <div class="code-block" style="margin-top:10px;">
-              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-              <pre style="direction:ltr;text-align:left;">$ ln main.c main_hard.c
-$ ln -s main.c main_soft.c
-$ ls -li
-$ rm main.c
-$ ls -li
-$ cat main_hard.c
-$ cat main_soft.c</pre>
-            </div>
+          <li><strong>پاسخ چالش ۳: جستجو در کتابخانه</strong>
             <p>
-              پس از اجرای <code>ls -li</code>، مشاهده می‌کنید که <code>main_hard.c</code> دقیقاً همان شماره <bdi>Inode</bdi> فایل <code>main.c</code> را دارد، اما <code>main_soft.c</code> شماره <bdi>Inode</bdi> متفاوتی دارد. بعد از حذف <code>main.c</code>، فایل <code>main_hard.c</code> همچنان سالم و قابل خواندن است (چون داده هنوز توسط لینک سخت نگه داشته می‌شود)، اما <code>main_soft.c</code> به یک <bdi>Broken Link</bdi> تبدیل می‌شود و خطای «فایل یافت نشد» می‌دهد.
+              با اجرای دستور <code>man rm</code> و جستجو در توضیحات، سوئیچ مورد نظر <code>-f</code> (<bdi>Force</bdi>) است. در صفحه راهنما آمده:
             </p>
-          </li>
-
-          <li><strong>پاسخ ماموریت ۳ — خواندن با cat و حذف ایمن:</strong>
             <div class="code-block" style="margin-top:10px;">
-              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-              <pre style="direction:ltr;text-align:left;">$ cat -n main.c
-$ cat file1.txt file2.txt
-$ rm -ri temp_folder/</pre>
+              <div class="code-block-header"><span class="code-block-lang">man rm</span></div>
+              <pre style="direction:ltr;text-align:left;">-f, --force
+    ignore nonexistent files and arguments, never prompt</pre>
             </div>
             <p>
-              دستور <code>cat -n main.c</code> محتوای فایل را همراه با شماره خطوط چاپ می‌کند که برای دیباگ بسیار مفید است. دستور <code>cat file1.txt file2.txt</code> محتوای هر دو فایل را پشت سر هم و بدون فاصله روی صفحه نمایش می‌دهد. در پایان، <code>rm -ri</code> به دلیل سوئیچ <code>-i</code> قبل از حذف هر فایل و پوشه از شما تأیید می‌گیرد و برخلاف <code>rm -rf</code> کاملاً ایمن و تعاملی است.
+              یعنی سوئیچ <code>-f</code> فایل‌های ناموجود را نادیده می‌گیرد و هرگز از کاربر تأییدیه نمی‌گیرد (حذف اجباری و بدون تایید). عکس این رفتار سوئیچ <code>-i</code> (<bdi>Interactive</bdi>) است که قبل از حذف سؤال می‌پرسد.
             </p>
           </li>
         </ol>
