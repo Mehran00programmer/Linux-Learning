@@ -306,6 +306,36 @@ $ ls --help  # راهنمای سریع در همان خط فرمان</pre>
           </li>
         </ol>
       </div>
+
+      <!-- ============ ANSWER BOX (NEW) ============ -->
+      <div class="exercise-box" style="border-color: rgba(63,185,80,0.35);">
+        <div class="exercise-title" style="color: #3fb950;">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 8.5l4 4 8-9"/>
+          </svg>
+          پاسخ ماموریت‌ها
+        </div>
+        <ol class="exercise-list">
+          <li><strong>جستجوی پیشرفته:</strong> سوئیچ مورد نظر <code>-S</code> (حرف بزرگ <bdi>S</bdi>) است. با اجرای <code>ls -S</code> فایل‌ها بر اساس حجم، از بزرگ‌ترین به کوچک‌ترین، مرتب می‌شوند. همچنین می‌توانید از <code>ls --sort=size</code> نیز استفاده کنید.</li>
+
+          <li><strong>تحقیق معماری:</strong> دایرکتوری <code>/bin</code> شامل دستورات پایه و ضروری برای همه کاربران است (مانند <code>ls</code>، <code>cp</code>، <code>mv</code>، <code>cat</code>). دایرکتوری <code>/sbin</code> شامل دستورات مدیریتی و سیستمی است که معمولاً فقط کاربر ریشه (<bdi>root</bdi>) یا کاربران با دسترسی <code>sudo</code> می‌توانند از آن‌ها استفاده کنند (مانند <code>fdisk</code>، <code>ifconfig</code>، <code>reboot</code>، <code>shutdown</code>). به طور خلاصه: <code>/bin</code> برای کاربران عادی، <code>/sbin</code> برای مدیران سیستم.</li>
+
+          <li><strong>ترسیم نقشه:</strong> دیاگرام درختی ۵ دایرکتوری اصلی (با ریشه <code>/</code> به عنوان والد):
+            <pre style="direction:ltr;text-align:left;background:rgba(110,118,129,0.12);padding:12px 16px;border-radius:8px;margin-top:10px;font-family:var(--mono);font-size:13px;line-height:1.7;">
+/
+├── bin
+├── etc
+├── home
+├── var
+└── tmp</pre>
+            در این ساختار، <code>/</code> والد مستقیم تمام دایرکتوری‌های دیگر است و هر کدام از آن‌ها فرزند ریشه محسوب می‌شوند.
+          </li>
+
+          <li><strong>چالش عملی:</strong> پس از اجرای دستورات خواسته‌شده، در خروجی <code>ls -la</code> در دایرکتوری <code>/etc</code>، مالک فایل <code>passwd</code> (ستون چهارم) معمولاً <code>root</code> است. در اکثر توزیع‌های لینوکس، فایل <code>/etc/passwd</code> متعلق به کاربر <code>root</code> و گروه <code>root</code> است.</li>
+        </ol>
+      </div>
+      <!-- ============ END ANSWER BOX ============ -->
+
     </section>
 
     <nav class="part-nav">
@@ -352,4 +382,4 @@ $ ls --help  # راهنمای سریع در همان خط فرمان</pre>
 <script src="assets/app.js"></script>
 
 </body>
-  </html>
+</html>
