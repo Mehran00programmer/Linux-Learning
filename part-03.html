@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="قسمت سوم آموزش لینوکس — جادوی خط فرمان، جریان‌های استاندارد، پایپینگ و پردازش متن">
+<meta name="author" content="مهران غلامی مقدم">
+<title>قسمت ۰۳ — جادوی خط فرمان؛ جریان‌های استاندارد، پایپینگ و پردازش متن</title>
+<link rel="icon" href="mehran-favicon.ico" sizes="any">
+<link rel="canonical" href="https://mehran00programmer.github.io/Linux-Learning/part-03.html">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="reading-progress">
+  <div class="reading-progress-bar"></div>
+</div>
+
+<header class="doc-header">
+  <div class="page">
+    <div class="hero-badge" style="display:inline-block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1.5px;background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.2);padding:4px 12px;border-radius:20px;margin-bottom:14px;">قسمت ۰۳ — جلسه ۳</div>
+    <h1 class="doc-title">جادوی خط فرمان؛ جریان‌های استاندارد، پایپینگ و پردازش متن</h1>
+    <p class="doc-subtitle">
+      در این قسمت یاد می‌گیریم چطور مثل یک مدیر سیستم واقعی (<bdi>SysAdmin</bdi>) با فایل‌های حجیم و لاگ‌ها کار کنیم؛
+      جریان‌های استاندارد ورودی/خروجی/خطا را کنترل کنیم و با پایپ‌لاین و ابزارهای پردازش متن، داده‌ها را مثل یک کارخانه فیلتر کنیم.
+    </p>
+
+    <div class="author-card">
+      <div class="author-name">مهران غلامی مقدم</div>
+      <a class="author-link" href="https://github.com/Mehran00programmer" target="_blank" rel="noopener noreferrer" aria-label="گیت‌هاب مهران غلامی مقدم">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        github.com/Mehran00programmer
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <aside class="toc-wrap fade-in">
+    <div class="toc-header">فهرست مطالب این قسمت</div>
+    <ul class="toc-list">
+      <li><a class="toc-link" href="#s1"><span class="num">01</span><span>لینوکس یک کارخانه است، نه یک انبار! (فلسفه پایپ‌لاین)</span></a></li>
+      <li><a class="toc-link" href="#s2"><span class="num">02</span><span>گرم کردن موتور: مرور سریع دستورات پایه و پیوندها</span></a></li>
+      <li><a class="toc-link" href="#s3"><span class="num">03</span><span>تفاوت حیاتی: Wildcards در برابر عبارات باقاعده (Regex)</span></a></li>
+      <li><a class="toc-link" href="#s4"><span class="num">04</span><span>آناتومی یک پردازه: جریان‌های استاندارد (Standard Streams)</span></a></li>
+      <li><a class="toc-link" href="#s5"><span class="num">05</span><span>کنترل ترافیک داده‌ها با Redirection</span></a></li>
+      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>قدرت اتصال: پایپینگ (Piping)</span></a></li>
+      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>کالبدشکافی فایل‌ها: cat در برابر less</span></a></li>
+      <li><a class="toc-link" href="#s8"><span class="num">08</span><span>جراحی دقیق ابتدا و انتهای فایل (head &amp; tail)</span></a></li>
+    </ul>
+  </aside>
+
+  <main>
+
+    <!-- ============ SECTION 0 : OBJECTIVES ============ -->
+    <section class="section fade-in" id="s0">
+      <div class="exercise-box">
+        <div class="exercise-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
+            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
+            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
+          </svg>
+          اهداف این جلسه (What you will master)
+        </div>
+        <ol class="exercise-list">
+          <li>درک عمیق جریان‌های ورودی/خروجی (<bdi>Standard Streams</bdi>)</li>
+          <li>تسلط بر ابزارهای حیاتی پردازش متن (<code>grep</code>, <code>tail</code>, <code>less</code>)</li>
+          <li>استفاده از دستورات به یکدیگر با استفاده از پایپ (<code>| Pipe</code>)</li>
+          <li>تحلیل و بررسی فایل‌های حجیم (<bdi>Log Files</bdi>) مثل یک <bdi>SysAdmin</bdi> واقعی</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 1 ============ -->
+    <section class="section fade-in" id="s1">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2 class="section-title">لینوکس یک کارخانه است، نه یک انبار!</h2>
+      </div>
+
+      <p>
+        تصور کنید میلیون‌ها لیتر <strong>آب گل‌آلود</strong> (فایل‌های لاگ حجیم) دارید و فقط به دنبال
+        <strong>یک قطره طلای خالص</strong> (یک خطای خاص در سیستم) می‌گردید. اگر بخواهید از ویرایشگرهای
+        گرافیکی (<bdi>GUI</bdi>) استفاده کنید، حجم فایل سیستم را از کار می‌اندازد.
+      </p>
+
+      <p>
+        راه‌حل چیست؟ <strong>خط لوله (Pipeline)</strong> در لینوکس! در این نگاه، لینوکس یک کارخانه
+        است که داده خام را مرحله‌به‌مرحله فیلتر می‌کند تا به نتیجه خالص برسد.
+      </p>
+
+      <h3>مراحل فیلتر در کارخانه داده</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">۱. داده خام (Raw Data)</div>
+          <div class="card-desc">
+            فایل <code>system.log</code> به عنوان ورودی کارخانه.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">۲. فیلتر اول: نمایش (cat/tail)</div>
+          <div class="card-desc">
+            <code>cat system.log | tail -n 59</code>
+            <br>
+            خواندن بخش مورد نیاز از ابتدا/انتهای فایل.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">۳. فیلتر دوم: جستجو (grep)</div>
+          <div class="card-desc">
+            <code>... | grep "ERROR"</code>
+            <br>
+            جدا کردن فقط خطوطی که کلمه <code>ERROR</code> دارند.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">۴. فیلتر سوم: شمارش (wc)</div>
+          <div class="card-desc">
+            <code>... | wc -l</code>
+            <br>
+            شمارش تعداد خطوط باقی‌مانده. نتیجه خالص: مثلاً <code>5734</code> خطا.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته کلیدی</span>
+        <p>
+          به جای باز کردن یک فایل چند گیگابایتی و اسکرول کردن در آن، خروجی هر دستور را به دستور بعدی
+          می‌دهیم تا فقط «قطره طلای خالص» به خروجی نهایی برسد.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 2 ============ -->
+    <section class="section fade-in" id="s2">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2 class="section-title">گرم کردن موتور: مرور سریع دستورات پایه و پیوندها</h2>
+      </div>
+
+      <h3>مرور سریع دستورات پایه</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>دستور</th>
+              <th>کارکرد</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>mkdir</code></td><td>ساخت پوشه</td></tr>
+            <tr><td><code>rm</code></td><td>حذف</td></tr>
+            <tr><td><code>touch</code></td><td>ساخت فایل خالی</td></tr>
+            <tr><td><code>cp</code></td><td>کپی</td></tr>
+            <tr><td><code>mv</code></td><td>انتقال / تغییر نام</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مرور پیوندها (Links)</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">Hard Link (<code>ln</code>)</div>
+          <div class="card-desc">
+            <strong>مفهوم:</strong> دو نام مختلف برای یک داده واحد روی هارد دیسک (همان <bdi>Inode</bdi>).
+            <br><br>
+            <strong>رفتار:</strong> با حذف فایل اصلی، داده از بین نمی‌رود و از طریق نام دوم قابل دسترسی است.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Soft / Symbolic Link (<code>ln -s</code>)</div>
+          <div class="card-desc">
+            <strong>مفهوم:</strong> یک میان‌بر (<bdi>Shortcut</bdi>) که فقط به مسیر فایل اصلی اشاره می‌کند.
+            <br><br>
+            <strong>رفتار:</strong> با حذف فایل اصلی، لینک می‌شکند (<bdi>Broken Link</bdi>).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 3 ============ -->
+    <section class="section fade-in" id="s3">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2 class="section-title">تفاوت حیاتی: Wildcards در برابر عبارات باقاعده (Regex)</h2>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-label">هشدار</span>
+        <p>
+          یک اشتباه رایج مهندسان تازه‌کار، ترکیب کاربرد این دو ابزار است! با اینکه شبیه به هم به نظر می‌رسند،
+          اما در جای کاملاً متفاوتی استفاده می‌شوند.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">Wildcards (کاراکترهای جانشین)</div>
+          <div class="card-desc">
+            <strong>پردازش توسط:</strong> <bdi>Bash (Shell)</bdi>
+            <br>
+            <strong>کاربرد:</strong> پیدا کردن <strong>نام فایل‌ها</strong> در مسیرها.
+            <br>
+            <strong>ابزارها:</strong>
+            <br>
+            <code>*</code> (چند کاراکتر)
+            <br>
+            <code>?</code> (یک کاراکتر)
+            <br>
+            <code>[abc]</code> (انتخاب از لیست)
+            <br><br>
+            <strong>مثال:</strong> پیدا کردن تمام فایل‌های ختم‌شده به <code>.log</code>:
+            <pre style="direction:ltr;text-align:left;background:rgba(110,118,129,0.12);padding:10px;border-radius:8px;margin-top:8px;font-family:var(--mono);font-size:13px;">$ ls *.log</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Regular Expressions (Regex)</div>
+          <div class="card-desc">
+            <strong>پردازش توسط:</strong> ابزارهای متن (مثل <code>grep</code>)
+            <br>
+            <strong>کاربرد:</strong> پیدا کردن <strong>الگوها داخل محتوای متنی</strong> فایل‌ها.
+            <br>
+            <strong>ابزارها:</strong> سینتکس پیشرفته برای تطابق دقیق الگوها.
+            <br><br>
+            <strong>مثال:</strong> پیدا کردن کلمه <code>error</code> با یک عدد در متن:
+            <pre style="direction:ltr;text-align:left;background:rgba(110,118,129,0.12);padding:10px;border-radius:8px;margin-top:8px;font-family:var(--mono);font-size:13px;">$ grep "error[0-9]" server.log</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">جمع‌بندی</span>
+        <p>
+          <strong>Wildcard</strong> برای <strong>اسم فایل‌ها</strong> در خط فرمان است و <strong>Regex</strong> برای
+          <strong>داخل متن فایل‌ها</strong> در ابزارهایی مثل <code>grep</code>. هرگز این دو را با هم اشتباه نگیرید.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 4 ============ -->
+    <section class="section fade-in" id="s4">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <h2 class="section-title">آناتومی یک پردازه: جریان‌های استاندارد (Standard Streams)</h2>
+      </div>
+
+      <p>
+        در معماری لینوکس، هر دستور (پردازه / <bdi>Process</bdi>) دارای <strong>۳ جریان مجزا و استاندارد</strong>
+        است که مسیر ورود و خروج داده را تعیین می‌کنند:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>شماره</th>
+              <th>نام</th>
+              <th>توضیح</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>0</code></td>
+              <td><bdi>STDIN</bdi> (ورودی استاندارد)</td>
+              <td>مسیر ورود داده به دستور (به صورت پیش‌فرض از کیبورد).</td>
+            </tr>
+            <tr>
+              <td><code>1</code></td>
+              <td><bdi>STDOUT</bdi> (خروجی موفقیت‌آمیز)</td>
+              <td>خروجی عادی دستور (به صورت پیش‌فرض به صفحه نمایش/ترمینال).</td>
+            </tr>
+            <tr>
+              <td><code>2</code></td>
+              <td><bdi>STDERR</bdi> (خروجی خطاها)</td>
+              <td>پیام‌های خطا (به صورت پیش‌فرض به صفحه نمایش/ترمینال).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">راز قدرت</span>
+        <p>
+          قابلیت کنترل مستقل هر یک از این جریان‌ها، راز قدرت خط فرمان است. یعنی می‌توانید خروجی موفق را
+          به یک فایل بفرستید و خطاها را در جای دیگری ذخیره کنید یا کلاً دور بریزید.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 5 ============ -->
+    <section class="section fade-in" id="s5">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <h2 class="section-title">کنترل ترافیک داده‌ها با Redirection</h2>
+      </div>
+
+      <p>با عملگرهای هدایت (<bdi>Redirection</bdi>) می‌توانید مسیر جریان‌های استاندارد را تغییر دهید:</p>
+
+      <h3>۱. هدایت خروجی موفق با <code>&gt;</code> (جایگزینی کامل فایل)</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ ls -l > file_list.txt</pre>
+      </div>
+      <p>
+        خروجی دستور <code>ls -l</code> را در فایل <code>file_list.txt</code> می‌نویسد. اگر فایل از قبل وجود داشته باشد،
+        محتوای قبلی کاملاً پاک و جایگزین می‌شود.
+      </p>
+
+      <h3>۲. اضافه کردن خروجی موفق به انتهای فایل با <code>&gt;&gt;</code></h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ echo "New log entry" >> system.log</pre>
+      </div>
+      <p>
+        خروجی را به انتهای فایل اضافه می‌کند بدون اینکه محتوای قبلی حذف شود.
+      </p>
+
+      <h3>۳. خواندن ورودی از فایل به جای کیبورد با <code>&lt;</code></h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ wc -l < file_list.txt</pre>
+      </div>
+      <p>
+        به جای اینکه منتظر تایپ از کیبورد (STDIN) بمانیم، محتوای فایل <code>file_list.txt</code> را به عنوان
+        ورودی استاندارد دستور <code>wc</code> می‌دهیم.
+      </p>
+
+      <h3>۴. هدایت اختصاصی خطاها با <code>2&gt;</code></h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ ls /root 2> errors.log</pre>
+      </div>
+      <p>
+        فقط پیام‌های خطا (شماره ۲ یعنی STDERR) را در فایل <code>errors.log</code> ذخیره می‌کند.
+      </p>
+
+      <div class="callout note">
+        <span class="callout-label">نکته حرفه‌ای — سیاه‌چاله لینوکس</span>
+        <p>
+          برای دور ریختن کامل خطاها، آن‌ها را به سیاه‌چاله لینوکس یعنی <code>/dev/null</code> بفرستید:
+        </p>
+        <div class="code-block" style="margin-top:10px;">
+          <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+          <pre style="direction:ltr;text-align:left;">$ ls /root 2> /dev/null</pre>
+        </div>
+        <p>
+          هر چیزی که به <code>/dev/null</code> فرستاده شود، برای همیشه ناپدید می‌شود.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 6 ============ -->
+    <section class="section fade-in" id="s6">
+      <div class="section-head">
+        <span class="section-num">06</span>
+        <h2 class="section-title">قدرت اتصال: پایپینگ (Piping)</h2>
+      </div>
+
+      <p>
+        در پایپینگ، خروجی استاندارد (<bdi>STDOUT</bdi>) یک دستور، مستقیماً به ورودی استاندارد (<bdi>STDIN</bdi>)
+        دستور بعدی تزریق می‌شود. نماد آن خط عمودی <code>|</code> است:
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Pipeline Schema</span></div>
+        <pre style="direction:ltr;text-align:left;">[ Command A ]  ---STDOUT--->  |  ---STDIN--->  [ Command B ]</pre>
+      </div>
+
+      <h3>سناریوی شبکه: استخراج زمان پاسخ (time)</h3>
+      <p>
+        فرض کنید می‌خواهیم فقط زمان پاسخ سرور گوگل را از خروجی <code>ping</code> ببینیم:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ ping -c 4 8.8.8.8 | grep "time="</pre>
+      </div>
+      <p>خروجی:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Output</span></div>
+        <pre style="direction:ltr;text-align:left;">64 bytes from 8.8.8.8: icmp_seq=1 ttl=115 time=14.2 ms</pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          دستور اول خروجی را تولید می‌کند و به جای چاپ روی صفحه، آن را مستقیم به دستور دوم (<code>grep</code>)
+          می‌فرستد تا فقط خطوط حاوی <code>time=</code> را نمایش دهد.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 7 ============ -->
+    <section class="section fade-in" id="s7">
+      <div class="section-head">
+        <span class="section-num">07</span>
+        <h2 class="section-title">کالبدشکافی فایل‌ها: <code>cat</code> در برابر <code>less</code></h2>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">cat (Concatenate)</div>
+          <div class="card-desc">
+            <strong>عملکرد:</strong> کل محتوا را یکجا در حافظه لود کرده و در ترمینال می‌ریزد.
+            <br><br>
+            <strong>کاربرد:</strong> فایل‌های متنی کوتاه، یا ترکیب چند فایل.
+            <br><br>
+            <strong>مثال:</strong>
+            <pre style="direction:ltr;text-align:left;background:rgba(110,118,129,0.12);padding:10px;border-radius:8px;margin-top:8px;font-family:var(--mono);font-size:13px;">$ cat file1.txt file2.txt > combined.txt</pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">less (The Pager)</div>
+          <div class="card-desc">
+            <strong>عملکرد:</strong> فایل را خط‌به‌خط نمایش می‌دهد (بسیار بهینه برای فایل‌های چند گیگابایتی).
+            <br><br>
+            <strong>کاربرد:</strong> مرور، جستجو و مطالعه امن لاگ‌های سرور.
+          </div>
+        </div>
+      </div>
+
+      <h3>کلیدهای میانبر در <code>less</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>کلید</th>
+              <th>عملکرد</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Space</code> / <code>b</code></td><td>صفحه بعد / صفحه قبل</td></tr>
+            <tr><td><code>g</code> / <code>G</code></td><td>پرش به ابتدا / انتهای فایل</td></tr>
+            <tr><td><code>/pattern</code></td><td>جستجوی کلمه یا الگو در متن</td></tr>
+            <tr><td><code>q</code></td><td>خروج امن از <code>less</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-label">هشدار</span>
+        <p>
+          برای فایل‌های حجیم هرگز از <code>cat</code> استفاده نکنید؛ ممکن است ترمینال را قفل کند یا
+          حافظه را اشغال نماید. برای مرور امن از <code>less</code> استفاده کنید.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 8 ============ -->
+    <section class="section fade-in" id="s8">
+      <div class="section-head">
+        <span class="section-num">08</span>
+        <h2 class="section-title">جراحی دقیق ابتدا و انتهای فایل (<code>head</code> &amp; <code>tail</code>)</h2>
+      </div>
+
+      <h3>برش از بالا: <code>head</code></h3>
+      <p>
+        نمایش <code>n</code> خط اول فایل. برای دیدن شروع فایل‌ها (مثلاً ابتدای لاگ سیستم) بسیار مناسب است:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ head -n 20 /var/log/syslog</pre>
+      </div>
+
+      <h3>برش از پایین: <code>tail</code></h3>
+      <p>
+        نمایش <code>n</code> خط آخر فایل. محل تجمع خطاهای جدید معمولاً انتهای فایل لاگ است:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ tail -n 50 /var/log/syslog</pre>
+      </div>
+
+      <h3>سوئیچ طلایی: <code>-f</code> (Follow) — پایش زنده (Live Monitoring)</h3>
+      <p>
+        سوئیچ <code>-f</code> فایل را باز نگه می‌دارد و هر خط جدید را در لحظه روی ترمینال چاپ می‌کند.
+        این ابزار شماره ۱ مدیران سرور برای پایش زنده لاگ‌هاست:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ tail -f /var/log/syslog
+# خروج با کلیدهای Ctrl+C</pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          در محیط عملیاتی، ترکیب <code>tail -f</code> با پایپ‌لاین و <code>grep</code> (مثلاً
+          <code>tail -f syslog | grep "ERROR"</code>) یک رادار زنده برای دیدن خطاهای لحظه‌ای است.
+        </p>
+      </div>
+
+      <!-- ============ EXERCISE BOX ============ -->
+      <div class="exercise-box">
+        <div class="exercise-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
+            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
+            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
+          </svg>
+          چالش‌های هفته آینده (تمرین منزل)
+        </div>
+        <ol class="exercise-list">
+          <li><strong>چالش ۱: کارخانه پردازش لاگ (Pipeline)</strong> — یک فایل به نام <code>system.log</code> با چندین خط (شامل چند خط <code>ERROR</code>) بسازید. سپس با یک خط لوله (Pipe) که از <code>cat</code> یا <code>tail</code>، <code>grep</code> و <code>wc -l</code> استفاده می‌کند، تعداد دقیق خطاهای <code>ERROR</code> را بشمارید.</li>
+          <li><strong>چالش ۲: کنترل جریان‌ها و سیاه‌چاله (Redirection)</strong> — خروجی موفق دستور <code>ls -l</code> را در فایل <code>file_list.txt</code> ذخیره کنید (با <code>&gt;</code>) و یک پیام جدید را با <code>&gt;&gt;</code> به انتهای <code>system.log</code> اضافه کنید. سپس خطای دستور <code>ls /root</code> را با <code>2&gt;</code> به فایل <code>errors.log</code> بفرستید و در نهایت یک بار خطاها را با <code>2&gt; /dev/null</code> کلاً ناپدید کنید.</li>
+          <li><strong>چالش ۳: رادار زنده مدیر سرور (head/tail/less)</strong> — با <code>head -n 20</code> و <code>tail -n 50</code> بخش‌های ابتدا و انتهای <code>/var/log/syslog</code> را بررسی کنید، سپس با <code>tail -f</code> حالت پایش زنده را اجرا کنید. همچنین تفاوت کاربرد <code>ls *.log</code> (Wildcard) با <code>grep "error[0-9]" server.log</code> (Regex) را در یک جمله توضیح دهید.</li>
+        </ol>
+      </div>
+
+      <!-- ============ ANSWER BOX ============ -->
+      <div class="exercise-box" style="border-color: rgba(63,185,80,0.35);">
+        <div class="exercise-title" style="color: #3fb950;">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 8.5l4 4 8-9"/>
+          </svg>
+          پاسخ چالش‌ها
+        </div>
+        <ol class="exercise-list">
+          <li><strong>پاسخ چالش ۱: کارخانه پردازش لاگ (Pipeline)</strong>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+              <pre style="direction:ltr;text-align:left;">$ echo -e "INFO boot\nERROR disk full\nINFO ok\nERROR net down" > system.log
+$ cat system.log | tail -n 59 | grep "ERROR" | wc -l
+2</pre>
+            </div>
+            <p>
+              دستور <code>cat</code> فایل را می‌خواند، <code>tail -n 59</code> خطوط مورد نظر را نگه می‌دارد، <code>grep "ERROR"</code> فقط خطوط حاوی کلمه <code>ERROR</code> را فیلتر می‌کند و در نهایت <code>wc -l</code> تعداد خطوط باقی‌مانده را می‌شمارد. خروجی عدد <code>2</code> است که تعداد خطاهای موجود در لاگ را نشان می‌دهد.
+            </p>
+          </li>
+
+          <li><strong>پاسخ چالش ۲: کنترل جریان‌ها و سیاه‌چاله (Redirection)</strong>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+              <pre style="direction:ltr;text-align:left;">$ ls -l > file_list.txt
+$ echo "New log entry" >> system.log
+$ ls /root 2> errors.log
+$ ls /root 2> /dev/null
+$ wc -l < file_list.txt</pre>
+            </div>
+            <p>
+              عملگر <code>&gt;</code> خروجی موفق (<bdi>STDOUT</bdi>) را جایگزین محتوای فایل می‌کند، <code>&gt;&gt;</code> آن را به انتهای فایل اضافه می‌کند، <code>2&gt;</code> فقط خطاها (<bdi>STDERR</bdi>) را به فایل مقصد می‌فرستد و <code>2&gt; /dev/null</code> خطاها را به سیاه‌چاله لینوکس می‌ریزد تا دیگر نمایش داده نشوند. همچنین <code>&lt;</code> ورودی را از فایل به جای کیبورد می‌خواند.
+            </p>
+          </li>
+
+          <li><strong>پاسخ چالش ۳: رادار زنده مدیر سرور (head/tail/less)</strong>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+              <pre style="direction:ltr;text-align:left;">$ head -n 20 /var/log/syslog
+$ tail -n 50 /var/log/syslog
+$ tail -f /var/log/syslog
+# خروج با Ctrl+C
+$ less /var/log/syslog
+# کلیدهای میانبر: Space/b، g/G، /pattern، q</pre>
+            </div>
+            <p>
+              <code>head -n 20</code> بیست خط اول فایل را نشان می‌دهد، <code>tail -n 50</code> پنجاه خط آخر را که محل تجمع خطاهای جدید است، و <code>tail -f</code> فایل را باز نگه می‌دارد و خطوط جدید را به صورت زنده چاپ می‌کند (با <code>Ctrl+C</code> خارج می‌شوید). <code>less</code> نیز برای مرور امن و خط‌به‌خط فایل‌های حجیم استفاده می‌شود.
+            </p>
+            <p>
+              <strong>تفاوت Wildcard و Regex:</strong> <code>ls *.log</code> یک <strong>Wildcard</strong> است که توسط شل (<bdi>Bash</bdi>) پردازش می‌شود و برای پیدا کردن <strong>نام فایل‌ها</strong> در مسیر کاربرد دارد؛ اما <code>grep "error[0-9]" server.log</code> یک <strong>Regex</strong> است که توسط ابزار متن <code>grep</code> پردازش می‌شود و برای پیدا کردن <strong>الگوها در محتوای متنی</strong> فایل‌ها استفاده می‌شود.
+            </p>
+          </li>
+        </ol>
+      </div>
+      <!-- ============ END ANSWER BOX ============ -->
+
+    </section>
+
+    <nav class="part-nav">
+      <a class="part-nav-btn" href="part-02.html">
+        <span class="arrow">&#8594;</span>
+        قسمت قبلی
+      </a>
+      <a class="part-nav-btn home" href="index.html">
+        فهرست مطالب
+      </a>
+      <a class="part-nav-btn" href="part-04.html">
+        قسمت بعدی
+        <span class="arrow">&#8592;</span>
+      </a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="doc-footer">
+  <div class="footer-name">مهران غلامی مقدم</div>
+  <div>
+    <a class="footer-link" href="https://github.com/Mehran00programmer" target="_blank" rel="noopener noreferrer">github.com/Mehran00programmer</a>
+  </div>
+</footer>
+
+<button class="back-to-top" type="button" aria-label="بازگشت به بالا">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 13V3"/>
+    <polyline points="3 8 8 3 13 8"/>
+  </svg>
+</button>
+
+<button class="theme-toggle" type="button" aria-label="تغییر تم">
+  <svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 9.5A6 6 0 0 1 6.5 2 6 6 0 1 0 14 9.5z"/>
+  </svg>
+  <svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="8" cy="8" r="3"/>
+    <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M13 3l-1.5 1.5M4.5 11.5L3 13"/>
+  </svg>
+</button>
+
+<script src="assets/app.js"></script>
+
+</body>
+</html>
