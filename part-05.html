@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="قسمت پنجم آموزش لینوکس — مرکز فرماندهی لینوکس: مدیریت فرآیندها، سیگنال‌ها و اتوماسیون">
+<meta name="author" content="مهران غلامی مقدم">
+<title>قسمت ۰۵ — مرکز فرماندهی لینوکس: مدیریت فرآیندها، سیگنال‌ها و اتوماسیون</title>
+<link rel="icon" href="mehran-favicon.ico" sizes="any">
+<link rel="canonical" href="https://mehran00programmer.github.io/Linux-Learning/part-05.html">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="reading-progress">
+  <div class="reading-progress-bar"></div>
+</div>
+
+<header class="doc-header">
+  <div class="page">
+    <div class="hero-badge" style="display:inline-block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1.5px;background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.2);padding:4px 12px;border-radius:20px;margin-bottom:14px;">قسمت ۰۵ — جلسه ۵</div>
+    <h1 class="doc-title">مرکز فرماندهی <bdi>Linux</bdi>: مدیریت فرآیندها، سیگنال‌ها و اتوماسیون</h1>
+    <p class="doc-subtitle">
+      در این قسمت پشت صحنه سیستم‌عامل را می‌بینیم: تفاوت برنامه و فرآیند، چرخه حیات فرآیندها،
+      مانیتورینگ زنده سیستم، مدیریت جاب‌های پیش‌زمینه و پس‌زمینه، ارسال سیگنال‌ها، فلسفه یونیکس،
+      ریدایرکت و پایپینگ، و در نهایت زمان‌بندی و اتوماسیون وظایف با <code>at</code> و <code>crontab</code>.
+    </p>
+
+    <div class="author-card">
+      <div class="author-name">مهران غلامی مقدم</div>
+      <a class="author-link" href="https://github.com/Mehran00programmer" target="_blank" rel="noopener noreferrer" aria-label="گیت‌هاب مهران غلامی مقدم">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        github.com/Mehran00programmer
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <aside class="toc-wrap fade-in">
+    <div class="toc-header">فهرست مطالب این قسمت</div>
+    <ul class="toc-list">
+      <li><a class="toc-link" href="#s1"><span class="num">01</span><span>مفاهیم پایه: برنامه، فرآیند و هویت آن‌ها</span></a></li>
+      <li><a class="toc-link" href="#s2"><span class="num">02</span><span>چرخه حیات فرآیند و کاوش در /proc</span></a></li>
+      <li><a class="toc-link" href="#s3"><span class="num">03</span><span>عرشه مشاهده (Monitoring Dashboard)</span></a></li>
+      <li><a class="toc-link" href="#s4"><span class="num">04</span><span>مدیریت جاب‌ها: پیش‌زمینه و پس‌زمینه</span></a></li>
+      <li><a class="toc-link" href="#s5"><span class="num">05</span><span>سیستم پیجینگ کارخانه: سیگنال‌ها</span></a></li>
+      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>فلسفه یونیکس و جریان‌های استاندارد</span></a></li>
+      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>تغییر مسیر لوله‌ها (I/O Redirection)</span></a></li>
+      <li><a class="toc-link" href="#s8"><span class="num">08</span><span>تسمه نقاله کارخانه: پایپینگ (Piping)</span></a></li>
+      <li><a class="toc-link" href="#s9"><span class="num">09</span><span>زمان‌بندی دستورات: ربات‌های شیفت شب (at &amp; crontab)</span></a></li>
+      <li><a class="toc-link" href="#s10"><span class="num">10</span><span>ماموریت عملی: شکارچی فرآیندهای پرمصرف</span></a></li>
+      <li><a class="toc-link" href="#s11"><span class="num">11</span><span>برداشت نهایی (Takeaways) و چالش‌های ذهنی</span></a></li>
+    </ul>
+  </aside>
+
+  <main>
+
+    <!-- ============ SECTION 0 : LOADER & OBJECTIVES ============ -->
+    <section class="section fade-in" id="s0">
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash — Session 05</span></div>
+        <pre style="direction:ltr;text-align:left;">user@os-lab:~$ ./session_05.sh
+Loading modules...
+[OK] Processes &amp; Lifecycle
+[OK] Signals &amp; Jobs
+[OK] Redirection &amp; Piping
+[OK] Cron Automation</pre>
+      </div>
+
+      <div class="exercise-box">
+        <div class="exercise-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
+            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
+            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
+          </svg>
+          دستاوردهای شما در پایان این جلسه
+        </div>
+        <ol class="exercise-list">
+          <li>درک عمیق چرخه حیات فرآیندها (<bdi>Processes</bdi>)</li>
+          <li>تسلط بر مانیتورینگ سیستم و کنترل جاب‌ها</li>
+          <li>مدیریت بحران با استفاده از ارسال سیگنال‌ها</li>
+          <li>اجرای فلسفه یونیکس: لوله‌کشی جریان داده</li>
+          <li>زمان‌بندی و اتوماسیون وظایف با <code>crontab</code></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 1 ============ -->
+    <section class="section fade-in" id="s1">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2 class="section-title">مفاهیم پایه: برنامه، فرآیند و هویت آن‌ها</h2>
+      </div>
+
+      <p>
+        برای مدیریت فرآیندها، اول باید بدانیم <strong>برنامه</strong> با <strong>فرآیند</strong> چه تفاوتی دارد.
+        بهترین تشبیه، <strong>سرآشپز، کتاب آشپزی و کیک</strong> است:
+      </p>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">برنامه (<bdi>Program</bdi>)</div>
+          <div class="card-desc">
+            یک <strong>فایل متنی غیرفعال روی هارد دیسک</strong> است؛ مثل کتاب آشپزی که فقط دستورالعمل‌ها را در خود دارد.
+            برنامه به‌خودی‌خود کاری انجام نمی‌دهد تا وقتی اجرا شود.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">پردازنده / فرآیند (<bdi>Process / CPU</bdi>)</div>
+          <div class="card-desc">
+            <strong>سرآشپز در حال خواندن دستور و پختن کیک</strong> است؛ یعنی یک موجودیت پویا که برنامه را در حافظه اجرا می‌کند.
+            هر فرآیند یک شناسه یکتا به نام <bdi>PID</bdi> دارد.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">خروجی (<bdi>Result</bdi>)</div>
+          <div class="card-desc">
+            <strong>کیک پخته‌شده</strong>؛ یعنی نتیجه نهایی اجرای برنامه. مثلاً یک فایل تولیدشده، یک پاسخ شبکه یا یک محاسبه.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته کلیدی</span>
+        <p>
+          چند سرآشپز می‌توانند همزمان از روی یک کتاب، چندین کیک بپزند. در لینوکس هم می‌توانید ده‌ها فرآیند مستقل
+          از یک برنامه منفرد داشته باشید؛ مثلاً چند پنجره مرورگر یا چند نمونه از یک اسکریپت که همزمان اجرا می‌شوند.
+        </p>
+      </div>
+
+      <h3>شناسه‌های هویتی فرآیند (کد ملی سیستم)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>شناسه</th><th>نام کامل</th><th>توضیح</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>PID</code></td>
+              <td><bdi>Process ID</bdi></td>
+              <td>شناسه منحصربه‌فرد هر فرآیند در سیستم.</td>
+            </tr>
+            <tr>
+              <td><code>PPID</code></td>
+              <td><bdi>Parent PID</bdi></td>
+              <td>شناسه فرآیند والد؛ فرآیندی که این فرآیند را ساخته است.</td>
+            </tr>
+            <tr>
+              <td><code>PID=1</code></td>
+              <td>فرآیند ریشه</td>
+              <td>نخستین فرآیند سیستم (معمولاً <code>init</code> یا <code>systemd</code>)؛ بقیه فرآیندها فرزندان او هستند.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          هر فرآیند جدید توسط یک فرآیند والد ساخته می‌شود. به این ترتیب یک <strong>درخت فرآیندها</strong> شکل می‌گیرد
+          که ریشه آن <code>PID=1</code> است. به همین دلیل اگر بخواهید یک فرآیند را مدیریت کنید، باید بدانید والدش کیست
+          و چه فرزندانی دارد.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 2 ============ -->
+    <section class="section fade-in" id="s2">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2 class="section-title">چرخه حیات فرآیند و کاوش در <code>/proc</code></h2>
+      </div>
+
+      <p>
+        هر فرآیند از لحظه تولد تا مرگ، چند <strong>وضعیت (<bdi>State</bdi>)</strong> را طی می‌کند.
+        این چرخه را می‌توان به صورت زیر خلاصه کرد:
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Process Lifecycle</span></div>
+        <pre style="direction:ltr;text-align:left;">[NEW] ──► [READY] ◄──► [RUNNING] ──► [TERMINATED]
+               ▲              │
+               │              ▼
+               └──────── [BLOCKED]
+                         (Waiting for I/O / Sleep)</pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>وضعیت</th><th>معنی</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>NEW</code></td>
+              <td>فرآیند تازه ایجاد شده اما هنوز آماده اجرا نیست.</td>
+            </tr>
+            <tr>
+              <td><code>READY</code></td>
+              <td>آماده اجراست و در صف انتظار برای گرفتن CPU قرار دارد.</td>
+            </tr>
+            <tr>
+              <td><code>RUNNING</code></td>
+              <td>در حال اجرا روی پردازنده است.</td>
+            </tr>
+            <tr>
+              <td><code>BLOCKED</code></td>
+              <td>منتظر ورودی/خروجی (<bdi>I/O</bdi>) یا خواب (<bdi>Sleep</bdi>) است؛ تا آماده شدن منبع، از صف CPU خارج می‌شود.</td>
+            </tr>
+            <tr>
+              <td><code>TERMINATED</code></td>
+              <td>کارش تمام شده و از سیستم خارج شده است.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>کاوش در فایل‌سیستم مجازی <code>/proc</code></h3>
+      <p>
+        لینوکس همه‌چیز را فایل می‌بیند! اطلاعات زنده فرآیندها در حافظه (<bdi>RAM</bdi>) ذخیره می‌شود و از طریق
+        فایل‌سیستم مجازی <code>/proc</code> قابل مشاهده است. برای هر فرآیند یک پوشه با شماره <bdi>PID</bdi> ساخته می‌شود.
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># مشاهده اطلاعات مستقیم فرآیند شماره 1234 از هسته سیستم‌عامل
+$ cat /proc/1234/status</pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          محتوای <code>/proc</code> روی دیسک ذخیره نمی‌شود؛ بلکه در لحظه از هسته (<bdi>Kernel</bdi>) خوانده می‌شود.
+          به همین دلیل همیشه اطلاعات <strong>زنده و به‌روز</strong> را نشان می‌دهد.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 3 ============ -->
+    <section class="section fade-in" id="s3">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2 class="section-title">عرشه مشاهده (<bdi>Monitoring Dashboard</bdi>)</h2>
+      </div>
+
+      <p>
+        برای اینکه ببینیم کارگران کارخانه (فرآیندها) چه می‌کنند، چهار ابزار اصلی داریم:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>دستور</th><th>کاربرد و ویژگی کلیدی</th><th>ماهیت خروجی</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ps aux</code></td>
+              <td>لیست کامل تمام فرآیندهای فعلی سیستم با جزئیات کامل</td>
+              <td>استاتیک (<bdi>Snapshot</bdi>)</td>
+            </tr>
+            <tr>
+              <td><code>pstree</code></td>
+              <td>نمایش گرافیکی و درختی رابطه والد-فرزندی</td>
+              <td>درختی و استاتیک</td>
+            </tr>
+            <tr>
+              <td><code>top</code></td>
+              <td>داشبورد زنده مصرف <bdi>RAM</bdi> و <bdi>CPU</bdi>، مشابه <bdi>Task Manager</bdi></td>
+              <td>داینامیک (<bdi>Live</bdi>)</td>
+            </tr>
+            <tr>
+              <td><code>htop</code></td>
+              <td>نسخه مدرن‌تر با گرافیک رنگی، اسکرول و تعامل آسان</td>
+              <td>داینامیک و تعاملی</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># پیدا کردن فرآیندهای یک کاربر (ali)
+$ ps -u ali
+
+# نمایش درختی فرآیندها همراه با PID
+$ pstree -p</pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          <code>ps aux</code> و <code>pstree</code> فقط یک <strong>عکس لحظه‌ای</strong> از وضعیت سیستم می‌دهند و
+          بعد از نمایش تمام می‌شوند؛ اما <code>top</code> و <code>htop</code> تا زمانی که خارج نشوید، به‌روزرسانی زنده
+          را ادامه می‌دهند. برای خروج از <code>top</code> کلید <code>q</code> و از <code>htop</code> کلید <code>F10</code>
+          یا <code>q</code> را بزنید.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 4 ============ -->
+    <section class="section fade-in" id="s4">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <h2 class="section-title">مدیریت جاب‌ها: پیش‌زمینه و پس‌زمینه</h2>
+      </div>
+
+      <p>
+        هر دستوری که در ترمینال اجرا می‌کنید، یک <strong>جاب (<bdi>Job</bdi>)</strong> است. جاب‌ها دو حالت دارند:
+      </p>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">پیش‌زمینه (<bdi>Foreground</bdi>)</div>
+          <div class="card-desc">
+            ترمینال را اشغال می‌کند. تا تمام نشود، نمی‌توانید دستور جدیدی بزنید.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">پس‌زمینه (<bdi>Background</bdi>)</div>
+          <div class="card-desc">
+            در سایه اجرا می‌شود و ترمینال برای شما آزاد می‌ماند تا بتوانید دستورهای دیگر بزنید.
+          </div>
+        </div>
+      </div>
+
+      <h3>چرخه کامل مدیریت یک جاب</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>دستور / کلید</th><th>عملکرد</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>sleep 500 &amp;</code></td><td>اجرای دستور در پس‌زمینه</td></tr>
+            <tr><td><code>jobs</code></td><td>لیست جاب‌های فعلی</td></tr>
+            <tr><td><code>Ctrl + Z</code></td><td>توقف موقت (<bdi>Suspend</bdi>)</td></tr>
+            <tr><td><code>bg %1</code></td><td>ارسال جاب به پس‌زمینه</td></tr>
+            <tr><td><code>fg %1</code></td><td>بازگرداندن جاب به روی صفحه</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># اجرای دستور در پس‌زمینه
+$ sleep 500 &amp;
+
+# مشاهده لیست جاب‌های فعلی
+$ jobs
+
+# توقف موقت جاب در حال اجرا
+# Ctrl + Z
+
+# ارسال جاب شماره ۱ به پس‌زمینه
+$ bg %1
+
+# بازگرداندن جاب شماره ۱ به پیش‌زمینه
+$ fg %1</pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          علامت <code>&amp;</code> در انتهای دستور یعنی «این را در پس‌زمینه اجرا کن». شماره‌ای مثل <code>%1</code>
+          شماره جاب است که با <code>jobs</code> می‌بینید. دقت کنید که <code>Ctrl + Z</code> جاب را
+          <strong>نمی‌کشد</strong>، فقط موقتاً فریز می‌کند؛ برای کشتن آن باید از سیگنال‌ها استفاده کنید.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 5 ============ -->
+    <section class="section fade-in" id="s5">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <h2 class="section-title">سیستم پیجینگ کارخانه: سیگنال‌ها</h2>
+      </div>
+
+      <p>
+        سیگنال‌ها <strong>پیام‌های کوتاهی</strong> هستند که سیستم‌عامل به فرآیندها می‌فرستد؛ مثل یک ارتباط بی‌سیم
+        بین مدیر و کارگرها. هر سیگنال یک شماره و یک نام دارد:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>کلید میانبر / دستور</th><th>نام سیگنال</th><th>شماره</th><th>عملکرد و توضیح</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Ctrl + C</code></td>
+              <td><bdi>SIGINT</bdi></td>
+              <td><code>2</code></td>
+              <td>توقف محترمانه: درخواست توقف فوری فرآیند روی صفحه.</td>
+            </tr>
+            <tr>
+              <td><code>Ctrl + Z</code></td>
+              <td><bdi>SIGTSTP</bdi></td>
+              <td><code>20</code></td>
+              <td>ایست موقت: فریز کردن فرآیند (فقط متوقف می‌شود، از بین نمی‌رود).</td>
+            </tr>
+            <tr>
+              <td><code>kill PID</code></td>
+              <td><bdi>SIGTERM</bdi></td>
+              <td><code>15</code></td>
+              <td>خاتمه استاندارد: اجازه می‌دهد فرآیند فایل‌هایش را ببندد (پیش‌فرض).</td>
+            </tr>
+            <tr>
+              <td><code>kill -9</code></td>
+              <td><bdi>SIGKILL</bdi></td>
+              <td><code>9</code></td>
+              <td>قتل فوری: شلیک مستقیم! بدون فرصت پاک‌سازی (آخرین راه‌حل).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>دستورات شلیک سیگنال</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># ارسال درخواست پایان محترمانه به فرآیند 1234
+$ kill 1234
+
+# قتل‌عام فوری تمام فرآیندهایی که نامشان firefox است
+$ killall -9 firefox</pre>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-label">هشدار</span>
+        <p>
+          همیشه اول با <code>kill</code> معمولی (یعنی <bdi>SIGTERM</bdi> شماره ۱۵) امتحان کنید تا فرآیند فرصت
+          بسته شدن فایل‌ها و ذخیره‌سازی داده‌ها را داشته باشد. اگر جواب نداد، آن‌وقت از <code>kill -9</code>
+          (<bdi>SIGKILL</bdi>) استفاده کنید. کشتن اجباری می‌تواند باعث از دست رفتن داده‌ها یا خراب شدن فایل‌ها شود.
+        </p>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          برای کشتن فرآیندی که متعلق به کاربر دیگری است، باید دسترسی ریشه (<code>sudo</code>) داشته باشید.
+          همچنین <code>killall</code> بر اساس <strong>نام</strong> فرآیند عمل می‌کند، در حالی که <code>kill</code>
+          بر اساس <strong>شماره PID</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 6 ============ -->
+    <section class="section fade-in" id="s6">
+      <div class="section-head">
+        <span class="section-num">06</span>
+        <h2 class="section-title">فلسفه یونیکس و جریان‌های استاندارد</h2>
+      </div>
+
+      <p>
+        قانون طلایی لینوکس: <strong>برنامه‌های کوچک بنویس که فقط یک کار را به بهترین شکل انجام دهند و بتوانند
+        مانند لگو به هم متصل شوند.</strong>
+      </p>
+
+      <p>
+        برای این اتصال، هر فرآیند سه جریان استاندارد دارد:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>شماره</th><th>نام</th><th>مسیر پیش‌فرض</th><th>توضیح</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>0</code></td>
+              <td><bdi>stdin</bdi></td>
+              <td>کیبورد</td>
+              <td>ورودی استاندارد؛ داده‌ای که فرآیند می‌خواند.</td>
+            </tr>
+            <tr>
+              <td><code>1</code></td>
+              <td><bdi>stdout</bdi></td>
+              <td>صفحه نمایش (موفقیت)</td>
+              <td>خروجی استاندارد؛ نتیجه موفقیت‌آمیز فرآیند.</td>
+            </tr>
+            <tr>
+              <td><code>2</code></td>
+              <td><bdi>stderr</bdi></td>
+              <td>صفحه نمایش (خطا)</td>
+              <td>خروجی خطا؛ پیام‌های خطا و هشدار.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">چرا خروجی موفق از خطا جداست؟</span>
+        <p>
+          تا بتوانیم اطلاعات مفید را در یک فایل لاگ ذخیره کنیم، اما خطاها را روی مانیتور ببینیم تا سریعاً متوجه
+          مشکل شویم! اگر هر دو یکی بودند، مجبور می‌شدیم همه‌چیز را با هم ذخیره یا با هم چاپ کنیم.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 7 ============ -->
+    <section class="section fade-in" id="s7">
+      <div class="section-head">
+        <span class="section-num">07</span>
+        <h2 class="section-title">تغییر مسیر لوله‌ها (<bdi>I/O Redirection</bdi>)</h2>
+      </div>
+
+      <p>
+        با عملگرهای ریدایرکت می‌توانیم خروجی را از مانیتور به سمت فایل‌ها هدایت کنیم:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>نماد</th><th>عملکرد</th><th>توضیح</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>&gt;</code></td>
+              <td>رونویسی (<bdi>Overwrite</bdi>)</td>
+              <td>فایل قبلی پاک می‌شود و خروجی جدید جایگزین آن می‌شود.</td>
+            </tr>
+            <tr>
+              <td><code>&gt;&gt;</code></td>
+              <td>افزودن (<bdi>Append</bdi>)</td>
+              <td>خروجی به انتهای فایل اضافه می‌شود، بدون پاک شدن قبلی.</td>
+            </tr>
+            <tr>
+              <td><code>2&gt;</code></td>
+              <td>هدایت فقط خطاها</td>
+              <td>فقط <bdi>stderr</bdi> را به فایل می‌فرستد.</td>
+            </tr>
+            <tr>
+              <td><code>&amp;&gt;</code></td>
+              <td>هدایت همه‌چیز</td>
+              <td>خطا + موفقیت را با هم به مقصد می‌فرستد.</td>
+            </tr>
+            <tr>
+              <td><code>&lt;</code></td>
+              <td>خواندن ورودی از فایل</td>
+              <td>به جای کیبورد، محتوای فایل را به <bdi>stdin</bdi> می‌دهد.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># ذخیره خروجی در فایل
+$ ls -l /etc &gt; my_files.txt
+
+# افزودن تاریخ به فایل لاگ
+$ date &gt;&gt; system.log
+
+# هدایت خطاها به فایل مجزا
+$ ls /fake_folder 2&gt; errors.log
+
+# سیاه‌چاله لینوکس! (نادیده گرفتن تمام خروجی‌ها)
+$ command &amp;&gt; /dev/null</pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">سیاه‌چاله لینوکس: <code>/dev/null</code></span>
+        <p>
+          <code>/dev/null</code> یک فایل ویژه است که هر چیزی به آن فرستاده شود، برای همیشه ناپدید می‌شود.
+          وقتی نمی‌خواهید خروجی یا خطای یک دستور را ببینید، آن را به این سیاه‌چاله بفرستید.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 8 ============ -->
+    <section class="section fade-in" id="s8">
+      <div class="section-head">
+        <span class="section-num">08</span>
+        <h2 class="section-title">تسمه نقاله کارخانه: پایپینگ (<bdi>Piping</bdi>)</h2>
+      </div>
+
+      <p>
+        با عملگر <code>|</code> خروجی (<bdi>stdout</bdi>) یک دستور، ورودی (<bdi>stdin</bdi>) دستور بعدی می‌شود.
+        این همان مفهوم لگوهاست: هر دستور یک قطعه است که به قطعه بعدی وصل می‌شود.
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Pipeline</span></div>
+        <pre style="direction:ltr;text-align:left;">[ Command 1 ] ──stdout──► | ──stdin──► [ Command 2 ]</pre>
+      </div>
+
+      <h3>زنجیره‌های قدرتمند در عمل</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># پیدا کردن فرآیند خاص
+$ ps aux | grep firefox
+
+# شمارش دقیق تعداد فایل‌ها
+$ ls /etc/ | wc -l
+
+# زنجیره طولانی: پیدا کردن ۱۰ دستور آخری که کلمه git دارند
+$ history | grep git | tail -n 10</pre>
+      </div>
+
+      <ul>
+        <li><code>ps aux | grep firefox</code>: خروجی لیست فرآیندها به <code>grep</code> می‌رود و فقط خطوط حاوی <code>firefox</code> چاپ می‌شوند.</li>
+        <li><code>ls /etc/ | wc -l</code>: لیست فایل‌های <code>/etc</code> به <code>wc -l</code> می‌رود و تعداد خطوط (یعنی تعداد فایل‌ها) شمرده می‌شود.</li>
+        <li><code>history | grep git | tail -n 10</code>: تاریخچه دستورها فیلتر می‌شود، سپس فقط ۱۰ مورد آخر نمایش داده می‌شود.</li>
+      </ul>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          پایپینگ فقط <strong>خروجی موفق (<bdi>stdout</bdi>)</strong> را به دستور بعدی می‌فرستد؛ خطاها
+          (<bdi>stderr</bdi>) همچنان روی صفحه نمایش ظاهر می‌شوند. اگر می‌خواهید خطاها را هم وارد پایپ کنید،
+          باید با <code>2&gt;&amp;1</code> آن‌ها را به <bdi>stdout</bdi> منتقل کنید.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 9 ============ -->
+    <section class="section fade-in" id="s9">
+      <div class="section-head">
+        <span class="section-num">09</span>
+        <h2 class="section-title">زمان‌بندی دستورات: ربات‌های شیفت شب!</h2>
+      </div>
+
+      <p>
+        <strong>اتوماسیون</strong> یعنی وظایفی که برای اجرای دستورات بدون حضور ما تعریف می‌شوند. در لینوکس دو ابزار
+        اصلی برای این کار داریم:
+      </p>
+
+      <h3>۱. دستور <code>at</code> — برای اجرای یک‌باره در آینده</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># اجرای دستور بکاپ‌گیری در ساعت ۲ نیمه‌شب فردا
+$ echo 'tar -czf backup.tar.gz /home' | at 02:00 tomorrow</pre>
+      </div>
+      <p>
+        دستور <code>at</code> برای کارهای <strong>یک‌بارمصرف</strong> است؛ یعنی دستور را فقط یک بار در زمان تعیین‌شده
+        اجرا می‌کند و تمام.
+      </p>
+
+      <h3>۲. دستور <code>crontab</code> — برای اجرای تکرارشونده</h3>
+      <p>
+        در <code>crontab</code> پنج ستاره داریم که هر کدام یک فیلد زمانی را نشان می‌دهند و بعد از آن‌ها دستور مورد نظر
+        قرار می‌گیرد:
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Crontab Schema</span></div>
+        <pre style="direction:ltr;text-align:left;">*   *   *   *   *   command
+│   │   │   │   │
+│   │   │   │   └── روز هفته (0 - 7)
+│   │   │   └────── ماه (1 - 12)
+│   │   └────────── روز ماه (1 - 31)
+│   └────────────── ساعت (0 - 23)
+└────────────────── دقیقه (0 - 59)</pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>فیلد</th><th>معنی</th><th>محدوده</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>۱</td><td>دقیقه</td><td><code>0-59</code></td></tr>
+            <tr><td>۲</td><td>ساعت</td><td><code>0-23</code></td></tr>
+            <tr><td>۳</td><td>روز ماه</td><td><code>1-31</code></td></tr>
+            <tr><td>۴</td><td>ماه</td><td><code>1-12</code></td></tr>
+            <tr><td>۵</td><td>روز هفته</td><td><code>0-7</code> (۰ و ۷ هر دو یکشنبه)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># ویرایش جدول زمان‌بندی کاربر فعلی
+$ crontab -e
+
+# اجرای بکاپ هر روز ساعت ۳:۳۰ بامداد
+30 3 * * * /path/backup.sh
+
+# مشاهده جدول زمان‌بندی فعلی
+$ crontab -l</pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          <code>30 3 * * *</code> یعنی دقیقه ۳۰، ساعت ۳، هر روز ماه، هر ماه، هر روز هفته. علامت <code>*</code>
+          یعنی «هر مقدار» و الگوی <code>*/5</code> یعنی «هر ۵ واحد». به یاد داشته باشید که <code>at</code> برای
+          اجرای یک‌باره است و <code>crontab</code> برای اجرای تکرارشونده.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 10 : PRACTICAL MISSION ============ -->
+    <section class="section fade-in" id="s10">
+      <div class="section-head">
+        <span class="section-num">10</span>
+        <h2 class="section-title">ماموریت عملی: شکارچی فرآیندهای پرمصرف</h2>
+      </div>
+
+      <p>
+        <strong>سناریو:</strong> سیستم کند شده است. باید فرآیندهای پرمصرف را پیدا کنید، آن‌ها را متوقف کنید و حل
+        بحران را اتوماسیون نمایید.
+      </p>
+
+      <ol class="flow">
+        <li>
+          <strong>گام ۱ — پیدا کردن ۵ فرآیند پرمصرف رم</strong>
+          <span>با ترکیب <code>ps</code> و هدایت خروجی به فایل، ۵ فرآیند پرمصرف را استخراج کنید.</span>
+        </li>
+        <li>
+          <strong>گام ۲ — مشاهده محتوای فایل ذخیره‌شده</strong>
+          <span>محتوای فایلی که در گام قبل ذخیره کردید را ببینید.</span>
+        </li>
+        <li>
+          <strong>گام ۳ — توقف موقت فرآیند سنگین (SIGTSTP)</strong>
+          <span>فرض کنید PID سنگین‌ترین فرآیند <code>8899</code> است. آن را به‌صورت موقت متوقف کنید.</span>
+        </li>
+        <li>
+          <strong>گام ۴ — شلیک نهایی (SIGKILL)</strong>
+          <span>فرآیند پاسخ نمی‌دهد! با سیگنال <bdi>SIGKILL</bdi> آن را از بین ببرید.</span>
+        </li>
+        <li>
+          <strong>گام ۵ — تنظیم کرون‌جاب خالی‌کردن کش</strong>
+          <span>یک کرون‌جاب تنظیم کنید که هر جمعه شب ساعت ۲ کش را خالی کند.</span>
+        </li>
+      </ol>
+
+      <div class="exercise-box">
+        <div class="exercise-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
+            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
+            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
+          </svg>
+          پاسخ ماموریت عملی
+        </div>
+        <div class="code-block" style="margin-top:10px;">
+          <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+          <pre style="direction:ltr;text-align:left;"># گام ۱: پیدا کردن ۵ فرآیند پرمصرف رم و ذخیره در فایل
+$ ps aux --sort=-%mem | head -n 6 &gt; top_mem.txt
+
+# گام ۲: مشاهده محتوای فایل ذخیره‌شده
+$ cat top_mem.txt
+
+# گام ۳: توقف موقت فرآیند 8899 با SIGTSTP (شماره 20)
+$ kill -20 8899
+# یا معادل نمادین:
+$ kill -STOP 8899
+
+# گام ۴: شلیک نهایی با SIGKILL (شماره 9)
+$ kill -9 8899
+
+# گام ۵: تنظیم کرون‌جاب برای خالی کردن کش هر جمعه شب ساعت ۲
+$ crontab -e
+0 2 * * 5 /usr/bin/clear_cache.sh</pre>
+        </div>
+        <p>
+          <strong>توضیح:</strong> در گام ۱، <code>ps aux --sort=-%mem</code> فرآیندها را بر اساس مصرف حافظه به‌صورت
+          نزولی مرتب می‌کند و <code>head -n 6</code> خط اول (سرستون‌ها) به‌همراه ۵ فرآیند پرمصرف را نگه می‌دارد؛
+          <code>&gt;</code> خروجی را در فایل <code>top_mem.txt</code> می‌نویسد. در گام ۳، سیگنال <bdi>SIGTSTP</bdi>
+          (شماره ۲۰) فرآیند را فریز می‌کند اما نمی‌کشد. در گام ۴، چون فرآیند پاسخ نداد، با <code>kill -9</code>
+          (سیگنال <bdi>SIGKILL</bdi>) فوراً نابود می‌شود. در گام ۵، فیلد پنجم <code>5</code> یعنی روز جمعه
+          (<code>0-7</code>؛ ۰ و ۷ یکشنبه و ۵ جمعه است)، <code>2</code> ساعت ۲ بامداد و <code>0</code> دقیقه ۰ است.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 11 : TAKEAWAYS & CHALLENGES ============ -->
+    <section class="section fade-in" id="s11">
+      <div class="section-head">
+        <span class="section-num">11</span>
+        <h2 class="section-title">برداشت نهایی و چالش‌های ذهنی</h2>
+      </div>
+
+      <h3>برداشت نهایی (Takeaways)</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">فرآیندها</div>
+          <div class="card-desc">برنامه‌هایی هستند که در حال اجرااند و رم/پردازنده مصرف می‌کنند.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">مدیریت پس‌زمینه (<code>fg</code>, <code>bg</code>, <code>&amp;</code>)</div>
+          <div class="card-desc">انجام همزمان چندین کار در یک ترمینال.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">سیگنال‌ها (<code>kill</code>)</div>
+          <div class="card-desc">ابزار ارتباطی با فرآیندها (۱۵ محترمانه، ۹ بی‌رحمانه).</div>
+        </div>
+        <div class="card">
+          <div class="card-title">لوله‌کشی (<code>|</code>)</div>
+          <div class="card-desc">قدرت واقعی ترکیب دستورات کوچک برای حل مسائل بزرگ.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">اتوماسیون (<code>cron</code>)</div>
+          <div class="card-desc">سیستم‌عامل باید برای ما کار کند، نه ما برای آن.</div>
+        </div>
+      </div>
+
+      <div class="exercise-box">
+        <div class="exercise-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
+            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
+            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
+          </svg>
+          چالش‌های ذهنی برای جلسه آینده
+        </div>
+        <ol class="exercise-list">
+          <li><strong>فرآیند زامبی (<bdi>Zombie Process</bdi>)</strong> چیست و چرا با <code>kill -9</code> هم از بین نمی‌رود؟</li>
+          <li><strong>تحلیل ساختار:</strong> دستور زیر را تحلیل کنید: <code>dmesg | grep -i error &gt; kernel_errors.log</code></li>
+          <li><strong>Useless Use:</strong> چرا استفاده از (<bdi>Useless Use</bdi>) در جامعه لینوکس یک اشتباه معماری محسوب می‌شود؟</li>
+        </ol>
+      </div>
+
+      <!-- ============ ANSWER BOX ============ -->
+      <div class="exercise-box" style="border-color: rgba(63,185,80,0.35);">
+        <div class="exercise-title" style="color: #3fb950;">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 8.5l4 4 8-9"/>
+          </svg>
+          پاسخ چالش‌های ذهنی
+        </div>
+        <ol class="exercise-list">
+          <li>
+            <strong>فرآیند زامبی (Zombie Process):</strong>
+            <p>
+              فرآیند زامبی فرآیندی است که اجرایش تمام شده اما <strong>والدش هنوز وضعیت خروج آن را نخوانده است</strong>
+              (یعنی <code>wait()</code> را صدا نزده). این فرآیند در جدول فرآیندها با وضعیت <code>Z</code> باقی می‌ماند
+              تا والدش نتیجه را دریافت کند.
+            </p>
+            <p>
+              چون زامبی در واقع <strong>مرده است</strong> و فقط یک ورودی در جدول فرآیندها دارد، سیگنال‌ها روی آن اثری
+              ندارند؛ <code>kill -9</code> فقط برای فرآیندهای زنده معنا دارد. راه حل: والد را وادار به <code>wait()</code>
+              کنید، یا والد را بکشید تا زامبی به <code>init</code>/<code>systemd</code> واگذار شود و جمع‌آوری گردد.
+            </p>
+          </li>
+
+          <li>
+            <strong>تحلیل ساختار <code>dmesg | grep -i error &gt; kernel_errors.log</code>:</strong>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Breakdown</span></div>
+              <pre style="direction:ltr;text-align:left;">dmesg                    → نمایش پیام‌های هسته (kernel ring buffer)
+|                        → انتقال خروجی stdout به ورودی دستور بعدی
+grep -i error            → فیلتر خطوط حاوی "error" (با -i حساس نبودن به بزرگی/کوچکی حروف)
+&gt; kernel_errors.log      → ذخیره خروجی نهایی در فایل (رونویسی)</pre>
+            </div>
+            <p>
+              در مجموع: این دستور پیام‌های هسته را می‌خواند، فقط خطوطی را نگه می‌دارد که کلمه <code>error</code>
+              (با هر ترکیب حروف بزرگ و کوچک) در آن‌ها باشد و نتیجه را در فایل <code>kernel_errors.log</code> ذخیره می‌کند.
+            </p>
+          </li>
+
+          <li>
+            <strong>چرا Useless Use یک اشتباه معماری است؟</strong>
+            <p>
+              <bdi>Useless Use</bdi> یعنی استفاده از ابزار یا دستور اضافی که کار لازم را انجام نمی‌دهد و فقط زنجیره را
+              طولانی‌تر می‌کند؛ مثل <code>cat file | grep error</code> به جای <code>grep error file</code>.
+            </p>
+            <p>
+              این کار یک <strong>فرآیند اضافی</strong> ایجاد می‌کند (مصرف بیشتر رم و CPU)، <strong>زنجیره پایپ را کندتر</strong>
+              می‌کند و برخلاف فلسفه یونیکس است: «هر ابزار فقط یک کار را انجام دهد و از ابزارهای اضافی پرهیز شود».
+              در جامعه لینوکس، این نشانه عدم درک معماری پایپ و اتلاف منابع محسوب می‌شود.
+            </p>
+          </li>
+        </ol>
+      </div>
+      <!-- ============ END ANSWER BOX ============ -->
+
+    </section>
+
+    <nav class="part-nav">
+      <a class="part-nav-btn" href="part-04.html">
+        <span class="arrow">&#8594;</span>
+        قسمت قبلی
+      </a>
+      <a class="part-nav-btn home" href="index.html">
+        فهرست مطالب
+      </a>
+      <a class="part-nav-btn" href="part-06.html">
+        قسمت بعدی
+        <span class="arrow">&#8592;</span>
+      </a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="doc-footer">
+  <div class="footer-name">مهران غلامی مقدم</div>
+  <div>
+    <a class="footer-link" href="https://github.com/Mehran00programmer" target="_blank" rel="noopener noreferrer">github.com/Mehran00programmer</a>
+  </div>
+</footer>
+
+<button class="back-to-top" type="button" aria-label="بازگشت به بالا">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 13V3"/>
+    <polyline points="3 8 8 3 13 8"/>
+  </svg>
+</button>
+
+<button class="theme-toggle" type="button" aria-label="تغییر تم">
+  <svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 9.5A6 6 0 0 1 6.5 2 6 6 0 1 0 14 9.5z"/>
+  </svg>
+  <svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="8" cy="8" r="3"/>
+    <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M13 3l-1.5 1.5M4.5 11.5L3 13"/>
+  </svg>
+</button>
+
+<script src="assets/app.js"></script>
+
+</body>
+</html>
