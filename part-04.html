@@ -44,14 +44,16 @@
   <aside class="toc-wrap fade-in">
     <div class="toc-header">فهرست مطالب این قسمت</div>
     <ul class="toc-list">
-      <li><a class="toc-link" href="#s1"><span class="num">01</span><span>دژ چندمستأجره: چرا لینوکس به مجوزها نیاز دارد؟</span></a></li>
-      <li><a class="toc-link" href="#s2"><span class="num">02</span><span>تولد کاربر در سیستم: هویت‌ها کجا ذخیره می‌شوند؟</span></a></li>
-      <li><a class="toc-link" href="#s3"><span class="num">03</span><span>کالبدشکافی ls -l: ردیابی DNA یک فایل در لینوکس</span></a></li>
-      <li><a class="toc-link" href="#s4"><span class="num">04</span><span>معمای rwx: رفتار متفاوت در فایل در برابر دایرکتوری</span></a></li>
-      <li><a class="toc-link" href="#s5"><span class="num">05</span><span>سیستم هشتگانه (Octal): سرعت و دقت در مهندسی دسترسی</span></a></li>
-      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>دستور chmod: تغییر مدل مجوزها</span></a></li>
-      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>chown و chgrp: انتقال مالکیت</span></a></li>
-      <li><a class="toc-link" href="#s8"><span class="num">08</span><span>راز دستور umask: فیلتر مجوزهای پیش‌فرض در لحظه تولد فایل</span></a></li>
+      <li><a class="toc-link" href="#s1"><span class="num">01</span><span>مفاهیم پایه: ترمینال، شل، کاربر ریشه و sudo</span></a></li>
+      <li><a class="toc-link" href="#s2"><span class="num">02</span><span>دژ چندمستأجره: چرا لینوکس به مجوزها نیاز دارد؟</span></a></li>
+      <li><a class="toc-link" href="#s3"><span class="num">03</span><span>تولد کاربر در سیستم: هویت‌ها کجا ذخیره می‌شوند؟</span></a></li>
+      <li><a class="toc-link" href="#s4"><span class="num">04</span><span>کالبدشکافی ls -l: ردیابی DNA یک فایل در لینوکس</span></a></li>
+      <li><a class="toc-link" href="#s5"><span class="num">05</span><span>معمای rwx: رفتار متفاوت در فایل در برابر دایرکتوری</span></a></li>
+      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>سیستم هشتگانه (Octal): سرعت و دقت در مهندسی دسترسی</span></a></li>
+      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>دستور chmod: تغییر مدل مجوزها</span></a></li>
+      <li><a class="toc-link" href="#s8"><span class="num">08</span><span>chown و chgrp: انتقال مالکیت</span></a></li>
+      <li><a class="toc-link" href="#s9"><span class="num">09</span><span>راز دستور umask: فیلتر مجوزهای پیش‌فرض</span></a></li>
+      <li><a class="toc-link" href="#s10"><span class="num">10</span><span>چالش‌های این هفته (ترمینال و تئوری)</span></a></li>
     </ul>
   </aside>
 
@@ -78,7 +80,7 @@ Loading modules...
           اهداف این جلسه (What you will master)
         </div>
         <ol class="exercise-list">
-          <li>درک معماری چندکاربره (<bdi>Multi-user</bdi>)</li>
+          <li>درک معماری چندکاربره (<bdi>Multi-user</bdi>) و نقش کاربر ریشه و <code>sudo</code></li>
           <li>تسلط بر مجوزهای سه‌گانه (<bdi>rwx</bdi>) و سیستم اکتال</li>
           <li>کاربرد دستورات حیاتی: <code>chmod</code>، <code>chown</code>، <code>chgrp</code>، <code>useradd</code> و <code>umask</code></li>
           <li>کالبدشکافی خروجی <code>ls -l</code> و تشخیص هویت فایل‌ها در سیستم</li>
@@ -86,10 +88,153 @@ Loading modules...
       </div>
     </section>
 
-    <!-- ============ SECTION 1 ============ -->
+    <!-- ============ SECTION 1 : BASICS ============ -->
     <section class="section fade-in" id="s1">
       <div class="section-head">
         <span class="section-num">01</span>
+        <h2 class="section-title">مفاهیم پایه: ترمینال، شل، کاربر ریشه و <code>sudo</code></h2>
+      </div>
+
+      <p>
+        قبل از ورود به بحث مجوزها، باید چند مفهوم پایه را دقیق بشناسیم؛ چون بدون آن‌ها
+        دستورهایی مثل <code>sudo chown</code> فقط یک مشت کلمه بی‌معنی هستند.
+      </p>
+
+      <h3>ترمینال (<bdi>Terminal</bdi>) چیست؟</h3>
+      <p>
+        ترمینال یک <strong>پنجره</strong> است که به شما اجازه می‌دهد دستورهای متنی را تایپ کنید و
+        نتیجه را ببینید. ترمینال خودش دستورها را اجرا نمی‌کند؛ فقط نقش «پرده نمایش و کیبورد» را دارد.
+      </p>
+
+      <h3>شل (<bdi>Shell</bdi>) چیست؟</h3>
+      <p>
+        شل یک <strong>برنامه مترجم</strong> است که دستورهای شما را می‌خواند، تفسیر می‌کند و به
+        هسته (<bdi>Kernel</bdi>) می‌فرستد. رایج‌ترین شل در لینوکس <code>bash</code> است. وقتی در
+        ترمینال دستوری تایپ می‌کنید، در واقع با شل حرف می‌زنید، نه مستقیماً با هسته.
+      </p>
+
+      <div class="callout note">
+        <span class="callout-label">تشبیه ساده</span>
+        <p>
+          ترمینال = تلفن؛ شل = اپراتور؛ هسته = مدیر بخش. شما با تلفن (ترمینال) به اپراتور (شل) می‌گویید
+          چه می‌خواهید و اپراتور درخواست شما را به مدیر (هسته) منتقل می‌کند.
+        </p>
+      </div>
+
+      <h3>کاربر (<bdi>User</bdi>)، گروه (<bdi>Group</bdi>) و شناسه‌ها</h3>
+      <p>
+        لینوکس یک سیستم‌عامل <strong>چندکاربره</strong> است؛ یعنی همزمان چند نفر می‌توانند از یک سیستم
+        استفاده کنند. برای اینکه سیستم بداند هر فایل متعلق به چه کسی است، به هر کاربر یک شناسه عددی
+        یکتا به نام <bdi>UID</bdi> و به هر گروه یک شناسه عددی یکتا به نام <bdi>GID</bdi> می‌دهد.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>مفهوم</th><th>توضیح</th><th>دستور بررسی</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>نام کاربری (<bdi>Username</bdi>)</td>
+              <td>نامی که با آن وارد سیستم می‌شوید؛ برای راحتی انسان است.</td>
+              <td><code>whoami</code></td>
+            </tr>
+            <tr>
+              <td><bdi>UID</bdi></td>
+              <td>شناسه عددی یکتای کاربر؛ سیستم با عدد کار می‌کند نه با اسم.</td>
+              <td><code>id</code></td>
+            </tr>
+            <tr>
+              <td><bdi>GID</bdi></td>
+              <td>شناسه عددی گروه اصلی کاربر.</td>
+              <td><code>id</code></td>
+            </tr>
+            <tr>
+              <td>گروه‌های کاربر</td>
+              <td>گروه‌هایی که کاربر عضو آن‌هاست.</td>
+              <td><code>groups</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ whoami
+ali
+
+$ id
+uid=1001(ali) gid=1001(ali) groups=1001(ali)
+
+$ groups
+ali</pre>
+      </div>
+
+      <h3>کاربر ریشه (<bdi>root</bdi>) — مدیرعامل سیستم</h3>
+      <p>
+        کاربر <code>root</code> یا «ریشه»، قدرتمندترین حساب کاربری لینوکس است و همیشه
+        <bdi>UID=0</bdi> دارد. این کاربر هیچ محدودیت مجوزی ندارد و می‌تواند هر فایلی را بخواند،
+        تغییر دهد یا حذف کند — حتی فایل‌های سیستمی حیاتی.
+      </p>
+
+      <div class="callout warn">
+        <span class="callout-label">هشدار</span>
+        <p>
+          کار کردن دائمی با <code>root</code> بسیار خطرناک است؛ چون یک دستور اشتباه می‌تواند کل
+          سیستم را نابود کند. به همین دلیل توصیه می‌شود همیشه با کاربر عادی کار کنید و فقط برای
+          کارهای مدیریتی از <code>sudo</code> کمک بگیرید.
+        </p>
+      </div>
+
+      <h3><code>sudo</code> چیست؟</h3>
+      <p>
+        کلمه <code>sudo</code> مخفف <strong><bdi>superuser do</bdi></strong> است؛ یعنی «این دستور را
+        به‌عنوان ابرکاربر (ریشه) اجرا کن». وقتی دستوری را با <code>sudo</code> اجرا می‌کنید، آن دستور
+        با اختیارات کامل <code>root</code> اجرا می‌شود، اما شما همچنان کاربر عادی باقی می‌مانید و
+        فقط همان یک دستور قدرت مدیریتی دارد.
+      </p>
+
+      <ul>
+        <li><strong>چرا از <code>sudo</code> استفاده می‌کنیم؟</strong> برای انجام کارهای مدیریتی مثل ساخت کاربر جدید، تغییر مالکیت فایل‌ها و ویرایش تنظیمات سیستم.</li>
+        <li><strong>چه چیزی از ما می‌خواهد؟</strong> معمولاً از شما رمز عبور خودتان را می‌پرسد تا مطمئن شود واقعاً صاحب این حساب هستید.</li>
+        <li><strong>چه کاربرانی می‌توانند از آن استفاده کنند؟</strong> فقط کاربرانی که در گروه <code>sudo</code> (در اوبونتو/دبیان) یا <code>wheel</code> (در فدورا/ردهت) عضو باشند.</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># اجرای دستور مدیریتی با اختیارات ریشه
+$ sudo ls /root
+
+# اگر کاربر عادی بخواهد بدون sudo این کار را بکند:
+$ ls /root
+ls: cannot open directory '/root': Permission denied</pre>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          در همه دستورهای این جلسه که با <code>sudo</code> شروع می‌شوند، دلیلش این است که آن عملیات
+          نیاز به دسترسی ریشه دارد: ساخت کاربر، تغییر مالکیت فایل و تغییر گروه. اما تغییر مجوز فایل‌های
+          خودتان با <code>chmod</code> نیازی به <code>sudo</code> ندارد.
+        </p>
+      </div>
+
+      <h3>اعلان خط فرمان (<bdi>Prompt</bdi>): <code>$</code> یا <code>#</code></h3>
+      <p>
+        در ابتدای هر خط ترمینال یک علامت می‌بینید که نشان می‌دهد در حال حاضر با چه سطحی از دسترسی
+        کار می‌کنید:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">ali@ubuntu-server:~$   ← کاربر عادی (علامت $)
+root@ubuntu-server:~#  ← کاربر ریشه (علامت #)</pre>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 2 ============ -->
+    <section class="section fade-in" id="s2">
+      <div class="section-head">
+        <span class="section-num">02</span>
         <h2 class="section-title">دژ چندمستأجره: چرا لینوکس به مجوزها نیاز دارد؟</h2>
       </div>
 
@@ -162,28 +307,38 @@ Loading modules...
       </div>
     </section>
 
-    <!-- ============ SECTION 2 ============ -->
-    <section class="section fade-in" id="s2">
+    <!-- ============ SECTION 3 ============ -->
+    <section class="section fade-in" id="s3">
       <div class="section-head">
-        <span class="section-num">02</span>
+        <span class="section-num">03</span>
         <h2 class="section-title">تولد کاربر در سیستم: هویت‌ها کجا ذخیره می‌شوند؟</h2>
       </div>
 
-      <p>هر کاربر در لینوکس یک هویت دارد که در دو فایل حیاتی سیستم ثبت می‌شود:</p>
+      <p>
+        وقتی یک کاربر جدید در لینوکس ساخته می‌شود، مشخصات او در دو فایل مهم سیستم ثبت می‌شود:
+      </p>
 
       <div class="card-grid">
         <div class="card">
           <div class="card-title"><code>/etc/passwd</code></div>
           <div class="card-desc">
-            <strong>پایگاه داده اصلی کاربران سیستم.</strong> نام کاربری، <bdi>UID</bdi>، <bdi>GID</bdi>، پوشه خانه و شل هر کاربر در این فایل ثبت شده است.
+            <strong>پایگاه داده اصلی کاربران سیستم.</strong> نام کاربری، <bdi>UID</bdi>، <bdi>GID</bdi>، پوشه خانه و شل هر کاربر در این فایل ثبت شده است. این فایل برای همه قابل خواندن است، اما فقط ریشه می‌تواند آن را تغییر دهد.
           </div>
         </div>
         <div class="card">
           <div class="card-title"><code>/etc/shadow</code></div>
           <div class="card-desc">
-            <strong>گاوصندوق پسوردهای رمزنگاری‌شده.</strong> هش پسوردها در این فایل نگهداری می‌شود و فقط کاربر ریشه اجازه خواندن آن را دارد.
+            <strong>گاوصندوق پسوردهای رمزنگاری‌شده.</strong> هش پسوردها در این فایل نگهداری می‌شود و فقط کاربر ریشه اجازه خواندن آن را دارد. به همین دلیل پسوردها هرگز به‌صورت متن ساده در <code>/etc/passwd</code> ذخیره نمی‌شوند.
           </div>
         </div>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">نکته تکمیلی</span>
+        <p>
+          گروه‌ها نیز در فایل <code>/etc/group</code> نگهداری می‌شوند. در این فایل نام هر گروه، <bdi>GID</bdi> و
+          لیست اعضای آن ثبت شده است.
+        </p>
       </div>
 
       <h3>سه گام تولد یک کاربر جدید</h3>
@@ -234,10 +389,10 @@ ali:x:1001:1001::/home/ali:/bin/bash</pre>
       </div>
     </section>
 
-    <!-- ============ SECTION 3 ============ -->
-    <section class="section fade-in" id="s3">
+    <!-- ============ SECTION 4 ============ -->
+    <section class="section fade-in" id="s4">
       <div class="section-head">
-        <span class="section-num">03</span>
+        <span class="section-num">04</span>
         <h2 class="section-title">کالبدشکافی <code>ls -l</code>: ردیابی DNA یک فایل در لینوکس</h2>
       </div>
 
@@ -305,16 +460,16 @@ ali:x:1001:1001::/home/ali:/bin/bash</pre>
         <span class="callout-label">نکته</span>
         <p>
           رشته <code>rwxr-x--x</code> به سه سه‌گانه تقسیم می‌شود: <strong>سه کاراکتر برای مالک</strong>،
-          <strong>سه کاراکتر برای گروه</strong> و <strong>سه کاراکتر برای دیگران</strong>. در بخش ۰۵ خواهیم دید
+          <strong>سه کاراکتر برای گروه</strong> و <strong>سه کاراکتر برای دیگران</strong>. در بخش ۰۶ خواهیم دید
           که همین رشته چگونه به عدد <code>751</code> ترجمه می‌شود.
         </p>
       </div>
     </section>
 
-    <!-- ============ SECTION 4 ============ -->
-    <section class="section fade-in" id="s4">
+    <!-- ============ SECTION 5 ============ -->
+    <section class="section fade-in" id="s5">
       <div class="section-head">
-        <span class="section-num">04</span>
+        <span class="section-num">05</span>
         <h2 class="section-title">معمای rwx: رفتار متفاوت در فایل در برابر دایرکتوری</h2>
       </div>
 
@@ -366,10 +521,10 @@ ali:x:1001:1001::/home/ali:/bin/bash</pre>
       </div>
     </section>
 
-    <!-- ============ SECTION 5 ============ -->
-    <section class="section fade-in" id="s5">
+    <!-- ============ SECTION 6 ============ -->
+    <section class="section fade-in" id="s6">
       <div class="section-head">
-        <span class="section-num">05</span>
+        <span class="section-num">06</span>
         <h2 class="section-title">سیستم هشتگانه (Octal Notation): سرعت و دقت در مهندسی دسترسی</h2>
       </div>
 
@@ -434,16 +589,17 @@ rw- = 4 + 2 + 0 = 6   (خواندن و نوشتن)
       </div>
     </section>
 
-    <!-- ============ SECTION 6 ============ -->
-    <section class="section fade-in" id="s6">
+    <!-- ============ SECTION 7 ============ -->
+    <section class="section fade-in" id="s7">
       <div class="section-head">
-        <span class="section-num">06</span>
+        <span class="section-num">07</span>
         <h2 class="section-title">دستور chmod: تغییر مدل مجوزها</h2>
       </div>
 
       <p>
         دستور <code>chmod</code> (<bdi>Change Mode</bdi>) ابزار اصلی تغییر مجوزهای فایل و دایرکتوری است و دو حالت
-        کاربردی دارد: <strong>حالت نمادین</strong> و <strong>حالت عددی</strong>.
+        کاربردی دارد: <strong>حالت نمادین</strong> و <strong>حالت عددی</strong>. فقط مالک فایل یا کاربر ریشه
+        (<code>root</code>/<code>sudo</code>) می‌تواند مجوزها را تغییر دهد.
       </p>
 
       <h3>۱. حالت نمادین (Symbolic Mode)</h3>
@@ -510,10 +666,10 @@ $ chmod 700 private_key</pre>
       </div>
     </section>
 
-    <!-- ============ SECTION 7 ============ -->
-    <section class="section fade-in" id="s7">
+    <!-- ============ SECTION 8 ============ -->
+    <section class="section fade-in" id="s8">
       <div class="section-head">
-        <span class="section-num">07</span>
+        <span class="section-num">08</span>
         <h2 class="section-title">chown و chgrp: انتقال مالکیت</h2>
       </div>
 
@@ -569,10 +725,10 @@ $ sudo chown newuser:developers project.c</pre>
       </div>
     </section>
 
-    <!-- ============ SECTION 8 ============ -->
-    <section class="section fade-in" id="s8">
+    <!-- ============ SECTION 9 ============ -->
+    <section class="section fade-in" id="s9">
       <div class="section-head">
-        <span class="section-num">08</span>
+        <span class="section-num">09</span>
         <h2 class="section-title">راز دستور umask: فیلتر مجوزهای پیش‌فرض در لحظه تولد فایل</h2>
       </div>
 
@@ -629,8 +785,15 @@ $ ls -l top_secret.txt
           نوشتن است (<code>rw-------</code>). این کار برای فایل‌های حساس مثل کلیدها و اطلاعات محرمانه یک ضرورت امنیتی است.
         </p>
       </div>
+    </section>
 
-      <!-- ============ EXERCISE BOX ============ -->
+    <!-- ============ SECTION 10 : CHALLENGES ============ -->
+    <section class="section fade-in" id="s10">
+      <div class="section-head">
+        <span class="section-num">10</span>
+        <h2 class="section-title">چالش‌های این هفته (ترمینال و تئوری)</h2>
+      </div>
+
       <div class="exercise-box">
         <div class="exercise-title">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -638,11 +801,31 @@ $ ls -l top_secret.txt
             <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
             <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
           </svg>
-          ماموریت‌های این هفته (Homework)
+          چالش ۱ — چالش ترمینال (عملی)
         </div>
         <ol class="exercise-list">
-          <li><strong>ماموریت ۱: تولد یک کارمند جدید در دژ</strong> — با دستور <code>useradd -m</code> یک کاربر جدید به نام <code>ali</code> بساز، با <code>passwd</code> برایش پسورد تعیین کن و سپس با <code>cat /etc/passwd | grep ali</code> خط مربوط به او را استخراج کن. توضیح بده هر فیلد چه معنایی دارد و چرا در فیلد پسورد علامت <code>x</code> دیده می‌شود.</li>
-          <li><strong>ماموریت ۲: کلیددار طبقات — 751، مالکیت و نقاب 0077</strong> — فایل <code>main.c</code> را بساز و مجوز آن را به <code>rwxr-x--x</code> برسان (یک بار با حالت نمادین و یک بار با حالت عددی). سپس مالک و گروه آن را به <code>newuser:developers</code> منتقل کن. در پایان با <code>umask 0077</code> فایل <code>top_secret.txt</code> را بساز و مجوز نهایی آن را توضیح بده.</li>
+          <li><strong>ساخت کاربر جدید:</strong> با دستور <code>useradd -m</code> کاربری به نام <code>newuser</code> بسازید و با <code>passwd</code> برایش پسورد تعیین کنید.</li>
+          <li><strong>ساخت فایل و تنظیم مجوز:</strong> فایل <code>main.c</code> را بسازید و مجوز آن را به <code>rwxr-x--x</code> برسانید؛ یک بار با حالت نمادین و یک بار با حالت عددی.</li>
+          <li><strong>تغییر مالکیت:</strong> مالک فایل را به <code>newuser</code> و گروه آن را به <code>developers</code> تغییر دهید (با تکنیک نینجایی).</li>
+          <li><strong>نقاب امنیتی:</strong> با <code>umask 0077</code> فایل <code>top_secret.txt</code> را بسازید و مجوز نهایی آن را با <code>ls -l</code> بررسی کنید.</li>
+        </ol>
+      </div>
+
+      <div class="exercise-box">
+        <div class="exercise-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3.5V12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V3.5"/>
+            <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
+            <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
+          </svg>
+          چالش ۲ — چالش تئوری
+        </div>
+        <ol class="exercise-list">
+          <li>تفاوت معنای <code>r</code>، <code>w</code> و <code>x</code> روی یک فایل معمولی با یک دایرکتوری چیست؟</li>
+          <li>مجوز <code>-rwxr-x--x</code> در سیستم اکتال معادل چه عددی است؟ محاسبه را بنویسید.</li>
+          <li>چرا در فایل <code>/etc/passwd</code> به جای پسورد، علامت <code>x</code> دیده می‌شود؟</li>
+          <li>چرا لینوکس فایل جدید را به‌طور پیش‌فرض اجرایی نمی‌سازد و <code>umask</code> چه نقشی دارد؟</li>
+          <li>تفاوت <code>chown</code> و <code>chgrp</code> چیست و چرا اجرای آن‌ها نیاز به <code>sudo</code> دارد؟</li>
         </ol>
       </div>
 
@@ -652,59 +835,78 @@ $ ls -l top_secret.txt
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 8.5l4 4 8-9"/>
           </svg>
-          پاسخ ماموریت‌ها
+          پاسخ چالش‌ها
         </div>
-        <ol class="exercise-list">
-          <li><strong>پاسخ ماموریت ۱: تولد یک کارمند جدید در دژ</strong>
-            <div class="code-block" style="margin-top:10px;">
-              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-              <pre style="direction:ltr;text-align:left;">$ sudo useradd -m ali
-$ sudo passwd ali
-$ cat /etc/passwd | grep ali
-ali:x:1001:1001::/home/ali:/bin/bash</pre>
-            </div>
-            <p>
-              <strong>توضیح فیلدها:</strong> <code>ali</code> نام کاربری، <code>x</code> نشانه وجود پسورد رمزنگاری‌شده در
-              <code>/etc/shadow</code> (خود پسورد هرگز در <code>passwd</code> ذخیره نمی‌شود)، <code>1001</code> اول
-              شناسه کاربر (<bdi>UID</bdi>)، <code>1001</code> دوم شناسه گروه (<bdi>GID</bdi>)، فیلد خالی
-              <bdi>GECOS</bdi>، <code>/home/ali</code> پوشه خانه (که با سوئیچ <code>-m</code> ساخته شد) و
-              <code>/bin/bash</code> شل پیش‌فرض کاربر است. استفاده از <code>sudo</code> هم به این دلیل است که ساخت کاربر
-              جدید نیازمند دسترسی ریشه است.
-            </p>
-          </li>
 
-          <li><strong>پاسخ ماموریت ۲: کلیددار طبقات — 751، مالکیت و نقاب 0077</strong>
-            <div class="code-block" style="margin-top:10px;">
-              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-              <pre style="direction:ltr;text-align:left;">$ touch main.c
+        <h4>پاسخ چالش ترمینال</h4>
+        <div class="code-block" style="margin-top:10px;">
+          <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+          <pre style="direction:ltr;text-align:left;"># ۱. ساخت کاربر جدید
+$ sudo useradd -m newuser
+$ sudo passwd newuser
 
-# حالت نمادین
-$ chmod u=rwx,g=rx,o=x main.c
-
-# یا حالت عددی (معادل)
-$ chmod 751 main.c
+# ۲. ساخت فایل و تنظیم مجوز 751
+$ touch main.c
+$ chmod u=rwx,g=rx,o=x main.c   # حالت نمادین
+$ chmod 751 main.c              # حالت عددی (معادل)
 
 $ ls -l main.c
 -rwxr-x--x 1 ali ali 0 Sep 26 10:05 main.c
 
+# ۳. تغییر مالک و گروه با تکنیک نینجایی
 $ sudo chown newuser:developers main.c
+
 $ ls -l main.c
 -rwxr-x--x 1 newuser developers 0 Sep 26 10:05 main.c
 
+# ۴. نقاب امنیتی و ساخت فایل محرمانه
 $ umask 0077
 $ touch top_secret.txt
+
 $ ls -l top_secret.txt
 -rw------- 1 ali ali 0 Sep 26 10:06 top_secret.txt</pre>
-            </div>
-            <p>
-              <strong>توضیح:</strong> عدد <code>751</code> از جمع <code>rwx</code> (۷) + <code>r-x</code> (۵) +
-              <code>--x</code> (۱) به دست می‌آید و حالت نمادین آن <code>u=rwx,g=rx,o=x</code> است. دستور
-              <code>chown newuser:developers</code> با تکنیک نینجایی، مالک و گروه را همزمان تغییر می‌دهد و فقط با
-              <code>sudo</code> قابل اجراست. در نهایت <code>umask 0077</code> باعث می‌شود مجوز فایل خام <code>666</code>
-              با ماسک <code>077</code> فیلتر شود و <code>600</code> یعنی <code>rw-------</code> به دست آید؛ بنابراین
-              گروه و دیگران هیچ دسترسی‌ای ندارند و چون لینوکس فایل جدید را هرگز به‌طور پیش‌فرض اجرایی نمی‌سازد،
-              مجوز <code>x</code> هم به آن اضافه نمی‌شود.
-            </p>
+        </div>
+        <p>
+          <strong>توضیح:</strong> عدد <code>751</code> از جمع <code>rwx</code> (۷) + <code>r-x</code> (۵) +
+          <code>--x</code> (۱) به دست می‌آید. دستور <code>chown newuser:developers</code> با تکنیک نینجایی
+          مالک و گروه را همزمان تغییر می‌دهد و چون تغییر مالکیت نیازمند دسترسی ریشه است، با <code>sudo</code>
+          اجرا می‌شود. در نهایت <code>umask 0077</code> باعث می‌شود مجوز خام <code>666</code> با ماسک
+          <code>077</code> فیلتر شود و نتیجه <code>600</code> یعنی <code>rw-------</code> باشد؛ پس گروه و
+          دیگران هیچ دسترسی‌ای ندارند.
+        </p>
+
+        <h4 style="margin-top:22px;">پاسخ چالش تئوری</h4>
+        <ol class="exercise-list">
+          <li>
+            <strong>تفاوت rwx روی فایل و دایرکتوری:</strong> روی فایل، <code>r</code> یعنی دیدن محتوا
+            (<code>cat</code>)، <code>w</code> یعنی ویرایش محتوا (<code>nano</code>) و <code>x</code> یعنی
+            اجرای برنامه یا اسکریپت. روی دایرکتوری، <code>r</code> یعنی دیدن لیست فایل‌ها (<code>ls</code>)،
+            <code>w</code> یعنی ایجاد، حذف و تغییر نام فایل‌ها در آن پوشه و <code>x</code> یعنی اجازه ورود
+            به پوشه (<code>cd</code>).
+          </li>
+          <li>
+            <strong>محاسبه اکتال:</strong> <code>rwx</code> = ۴+۲+۱ = <strong>۷</strong>،
+            <code>r-x</code> = ۴+۰+۱ = <strong>۵</strong>، <code>--x</code> = ۰+۰+۱ = <strong>۱</strong>.
+            پس <code>-rwxr-x--x</code> معادل <strong><code>751</code></strong> است.
+          </li>
+          <li>
+            <strong>معنی x در <code>/etc/passwd</code>:</strong> این <code>x</code> یک «پرچم پسورد»
+            (<bdi>Password Flag</bdi>) است و نشان می‌دهد هش پسورد در فایل <code>/etc/shadow</code> ذخیره شده
+            است، نه اینکه مجوز اجرا باشد. دلیل این جداسازی امنیت است: <code>/etc/passwd</code> برای همه
+            قابل خواندن است، اما <code>/etc/shadow</code> فقط برای ریشه قابل خواندن است.
+          </li>
+          <li>
+            <strong>چرا فایل پیش‌فرض اجرایی نیست و نقش umask:</strong> چون اجرایی بودن یک فایل باید آگاهانه
+            توسط کاربر تعیین شود تا از اجرای ناخواسته کد یا اسکریپت جلوگیری شود. به همین دلیل مجوز خام فایل
+            <code>666</code> است (بدون <code>x</code>)، در حالی که دایرکتوری برای ورود به <code>x</code> نیاز
+            دارد و خام آن <code>777</code> است. <code>umask</code> نقابی است که از این مجوزهای خام کم می‌شود؛
+            مثلاً با <code>umask 022</code> فایل به <code>644</code> و دایرکتوری به <code>755</code> می‌رسد.
+          </li>
+          <li>
+            <strong>تفاوت chown و chgrp و نیاز به sudo:</strong> <code>chown</code> مالک فایل را تغییر می‌دهد و
+            <code>chgrp</code> فقط گروه مالکیت را. انتقال مالکیت یک فایل به کاربر دیگر یک عمل مدیریتی است و
+            کاربر عادی نباید بتواند مالکیت فایل‌های خود را به دیگری منتقل کند؛ به همین دلیل این دستورات فقط
+            با اختیارات ریشه (<code>root</code> یا <code>sudo</code>) اجرا می‌شوند.
           </li>
         </ol>
       </div>
