@@ -48,8 +48,13 @@
       <li><a class="toc-link" href="#s3"><span class="num">03</span><span>سه لوله هر دستور: جریان‌های استاندارد</span></a></li>
       <li><a class="toc-link" href="#s4"><span class="num">04</span><span>تغییر مسیر لوله‌ها (Redirection)</span></a></li>
       <li><a class="toc-link" href="#s5"><span class="num">05</span><span>اتصال لوله‌ها به هم (Piping)</span></a></li>
-      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>خواندن فایل: cat در برابر less</span></a></li>
-      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>دیدن اول و آخر فایل: head و tail</span></a></li>
+      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>سناریوی عملی: چالش خط مقدم سرور</span></a></li>
+      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>خواندن فایل: cat در برابر less</span></a></li>
+      <li><a class="toc-link" href="#s8"><span class="num">08</span><span>دیدن اول و آخر فایل: head و tail</span></a></li>
+      <li><a class="toc-link" href="#s9"><span class="num">09</span><span>رادار سیستم: جستجو در هزارتوی دایرکتوری‌ها</span></a></li>
+      <li><a class="toc-link" href="#s10"><span class="num">10</span><span>شکارچیان الگو و برش داده (grep &amp; cut)</span></a></li>
+      <li><a class="toc-link" href="#s11"><span class="num">11</span><span>آمارگیری سریع و شمارش خروجی (wc)</span></a></li>
+      <li><a class="toc-link" href="#s12"><span class="num">12</span><span>جمع‌بندی ماموریت امروز و تمرین‌های Level Up</span></a></li>
     </ul>
   </aside>
 
@@ -70,7 +75,7 @@
           <li>می‌فهمیم هر دستور سه «لوله» دارد: ورودی، خروجی و خطا</li>
           <li>یاد می‌گیریم خروجی دستورها را در فایل ذخیره کنیم یا خطاها را جدا کنیم</li>
           <li>یاد می‌گیریم خروجی یک دستور را مستقیم به دستور بعدی بدهیم (پایپ)</li>
-          <li>یاد می‌گیریم فایل‌های بزرگ (مثل لاگ‌ها) را بدون قفل شدن ترمینال بخوانیم</li>
+          <li>با ابزارهای جستجو و پردازش متن آشنا می‌شویم: <code>find</code>، <code>which</code>، <code>whereis</code>، <code>grep</code>، <code>cut</code> و <code>wc</code></li>
         </ol>
       </div>
     </section>
@@ -145,7 +150,7 @@
       </div>
     </section>
 
-    <!-- ============ SECTION 2 : WILDCARD vs REGEX (REWRITTEN) ============ -->
+    <!-- ============ SECTION 2 : WILDCARD vs REGEX ============ -->
     <section class="section fade-in" id="s2">
       <div class="section-head">
         <span class="section-num">02</span>
@@ -176,14 +181,8 @@
         </div>
       </div>
 
-      <p>
-        حالا بیایید هر کدام را با یک مثال واقعی و قابل دیدن، جدا جدا ببینیم.
-      </p>
-
       <h3>Wildcard: دنبال الگو در <strong>اسم فایل‌ها</strong></h3>
-
       <p>فرض کنید داخل پوشه‌ای این فایل‌ها را داریم:</p>
-
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">پوشه فعلی</span></div>
         <pre style="direction:ltr;text-align:left;">photo1.jpg
@@ -193,52 +192,28 @@ notes.txt
 report.pdf</pre>
       </div>
 
-      <p>حالا چند دستور می‌زنیم و می‌بینیم چه چیزی برمی‌گردد:</p>
-
-      <p><strong>الف) <code>ls *.jpg</code></strong> — علامت <code>*</code> یعنی «هر چیزی، هر تعداد کاراکتر»:</p>
       <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
-        <pre style="direction:ltr;text-align:left;">photo1.jpg
-photo2.jpg
-photo10.jpg</pre>
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ ls *.jpg      → photo1.jpg  photo2.jpg  photo10.jpg
+$ ls photo?.jpg → photo1.jpg  photo2.jpg
+$ ls photo[12].jpg → photo1.jpg  photo2.jpg</pre>
       </div>
-      <p>
-        چون هر سه تا آخرشان <code>.jpg</code> است، هر سه برگشتند.
-      </p>
 
-      <p><strong>ب) <code>ls photo?.jpg</code></strong> — علامت <code>?</code> یعنی «فقط <strong>یک</strong> کاراکتر»:</p>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
-        <pre style="direction:ltr;text-align:left;">photo1.jpg
-photo2.jpg</pre>
-      </div>
-      <p>
-        چرا <code>photo10.jpg</code> نیامد؟ چون بین کلمه <code>photo</code> و <code>.jpg</code> دو کاراکتر
-        (<code>1</code> و <code>0</code>) فاصله است، ولی <code>?</code> فقط جای <strong>یک</strong> کاراکتر می‌نشیند.
-      </p>
-
-      <p><strong>ج) <code>ls photo[12].jpg</code></strong> — کروشه <code>[12]</code> یعنی «یکی از این دو»:</p>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
-        <pre style="direction:ltr;text-align:left;">photo1.jpg
-photo2.jpg</pre>
-      </div>
-      <p>
-        چون فقط یکی از کاراکترهای <code>1</code> یا <code>2</code> را قبول می‌کند.
-      </p>
-
-      <div class="callout note">
-        <span class="callout-label">خلاصه Wildcard</span>
-        <p>
-          فقط سه تا نماد داریم: <code>*</code> (هر تعداد)، <code>?</code> (یک کاراکتر)، <code>[abc]</code>
-          (یکی از داخل کروشه). این‌ها را کنار اسم فایل می‌نویسیم تا شل (Bash) فایل‌های هم‌خوان را برایمان پیدا کند.
-        </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>نماد</th><th>معنی</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>*</code></td><td>هر تعداد کاراکتر (حتی صفر)</td></tr>
+            <tr><td><code>?</code></td><td>فقط یک کاراکتر</td></tr>
+            <tr><td><code>[abc]</code></td><td>یکی از حروف/اعداد داخل کروشه</td></tr>
+          </tbody>
+        </table>
       </div>
 
       <h3>Regex: دنبال الگو در <strong>متن داخل فایل</strong></h3>
-
       <p>فرض کنید داخل فایل <code>server.log</code> این خطوط را داریم:</p>
-
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">محتوای server.log</span></div>
         <pre style="direction:ltr;text-align:left;">INFO server started
@@ -248,94 +223,24 @@ ERROR network down
 error2 retry failed</pre>
       </div>
 
-      <p>حالا چند بار <code>grep</code> می‌زنیم:</p>
-
-      <p><strong>الف) <code>grep "ERROR" server.log</code></strong> — دنبال کلمه دقیق:</p>
       <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
-        <pre style="direction:ltr;text-align:left;">ERROR disk full
-ERROR network down</pre>
-      </div>
-      <p>
-        خط <code>error2 retry failed</code> نیامد، چون <code>grep</code> به بزرگی و کوچکی حروف حساس است
-        و <code>error</code> با <code>ERROR</code> فرق دارد (با سوئیچ <code>-i</code> حساسیت به حروف را
-        می‌توان برداشت).
-      </p>
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ grep "ERROR" server.log
+ERROR disk full
+ERROR network down
 
-      <p>
-        <strong>ب) <code>grep "ERROR.*full" server.log</code></strong> — در Regex، نقطه یعنی «یک کاراکتر»
-        و ستاره یعنی «هر تعداد بار»، پس <code>.*</code> یعنی «هر چیزی، هر تعداد»:
-      </p>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
-        <pre style="direction:ltr;text-align:left;">ERROR disk full</pre>
-      </div>
-      <p>
-        یعنی: خطی که <code>ERROR</code> داشته باشد، بعدش هر چیزی، بعدش <code>full</code>.
-      </p>
+$ grep "ERROR.*full" server.log
+ERROR disk full
 
-      <p>
-        <strong>ج) <code>grep "error[0-9]" server.log</code></strong> — <code>[0-9]</code> یعنی «یک عدد
-        بین ۰ تا ۹»:
-      </p>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
-        <pre style="direction:ltr;text-align:left;">error2 retry failed</pre>
-      </div>
-      <p>
-        یعنی: کلمه <code>error</code> که بلافاصله بعدش یک عدد باشد.
-      </p>
-
-      <div class="callout note">
-        <span class="callout-label">نکته</span>
-        <p>
-          در <code>grep</code> کار روزمره با یک کلمه ساده (مثل <code>"ERROR"</code>) هم انجام می‌شود؛
-          Regex وقتی به کار می‌آید که بخواهیم شرط دقیق‌تری بگذاریم، مثل «بعدش یک عدد باشد» یا «بین دو کلمه
-          هر چیزی باشد».
-        </p>
-      </div>
-
-      <h3>مقایسه کنار هم</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th></th><th>Wildcard</th><th>Regex</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>کجا تایپ می‌شود</td>
-              <td>در دستورهایی که روی فایل کار می‌کنند: <code>ls</code>، <code>cp</code>، <code>rm</code></td>
-              <td>در دستورهایی که داخل فایل را می‌گردند: <code>grep</code>، <code>sed</code>، <code>awk</code></td>
-            </tr>
-            <tr>
-              <td>دنبال چه چیزی می‌گردد</td>
-              <td>اسم فایل‌ها</td>
-              <td>متن و خطوط داخل فایل</td>
-            </tr>
-            <tr>
-              <td>چه کسی آن را تفسیر می‌کند</td>
-              <td>خود شل (<bdi>Bash</bdi>)، <strong>قبل از</strong> اجرای دستور</td>
-              <td>خود ابزار (مثل <code>grep</code>)، <strong>در حین</strong> خواندن فایل</td>
-            </tr>
-            <tr>
-              <td>معنی <code>*</code></td>
-              <td>هر تعداد کاراکتر (حتی صفر)</td>
-              <td>کاراکتر قبلی، هر تعداد بار — به همین دلیل در Regex برای «هر چیزی» می‌نویسیم <code>.*</code></td>
-            </tr>
-            <tr>
-              <td>مثال</td>
-              <td><code>ls *.log</code></td>
-              <td><code>grep "error[0-9]" server.log</code></td>
-            </tr>
-          </tbody>
-        </table>
+$ grep "error[0-9]" server.log
+error2 retry failed</pre>
       </div>
 
       <div class="callout key">
-        <span class="callout-label">یک قاعده برای یاد سپردن</span>
+        <span class="callout-label">قاعده یاد سپردن</span>
         <p>
-          اگر دستورم روی <strong>فایل‌ها</strong> کار می‌کند (<code>ls</code>، <code>cp</code>، <code>rm</code>) → Wildcard.<br>
-          اگر دستورم <strong>داخل فایل</strong> را می‌گردد (<code>grep</code>، <code>sed</code>) → Regex.
+          دستور روی <strong>فایل‌ها</strong> کار می‌کند (<code>ls</code>، <code>cp</code>، <code>rm</code>) → <strong>Wildcard</strong><br>
+          دستور <strong>داخل فایل</strong> را می‌گردد (<code>grep</code>، <code>sed</code>) → <strong>Regex</strong>
         </p>
       </div>
     </section>
@@ -348,14 +253,13 @@ ERROR network down</pre>
       </div>
 
       <p>
-        هر دستوری که در لینوکس اجرا می‌کنید، مثل یک کارگر است که <strong>سه لوله</strong> به آن وصل است.
-        این سه لوله همیشه وجود دارند، حتی اگر ما به آن‌ها فکر نکنیم:
+        هر دستوری که در لینوکس اجرا می‌کنید، سه جریان استاندارد دارد:
       </p>
 
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>شماره</th><th>نام</th><th>کارش چیست؟</th><th>پیش‌فرض کجاست؟</th></tr>
+            <tr><th>شماره</th><th>نام</th><th>کارش</th><th>پیش‌فرض</th></tr>
           </thead>
           <tbody>
             <tr>
@@ -368,36 +272,22 @@ ERROR network down</pre>
               <td><code>1</code></td>
               <td><bdi>STDOUT</bdi> — خروجی موفق</td>
               <td>نتیجه‌ای که دستور تولید می‌کند</td>
-              <td>صفحه نمایش (ترمینال)</td>
+              <td>صفحه نمایش</td>
             </tr>
             <tr>
               <td><code>2</code></td>
               <td><bdi>STDERR</bdi> — خروجی خطا</td>
               <td>پیام‌های خطا و هشدار</td>
-              <td>صفحه نمایش (ترمینال)</td>
+              <td>صفحه نمایش</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3>یک تشبیه ساده</h3>
       <p>
-        فکر کنید یک آشپز دارید:
+        چرا خطاها جدا از خروجی موفق هستند؟ تا بتوانیم اطلاعات مفید را در فایل لاگ ذخیره کنیم،
+        اما خطاها را روی صفحه ببینیم و سریع متوجه مشکل شویم.
       </p>
-      <ul>
-        <li><strong>ورودی (STDIN):</strong> موادی که آشپز از شما می‌گیرد (مثلاً سبزیجات).</li>
-        <li><strong>خروجی موفق (STDOUT):</strong> غذایی که تحویل می‌دهد.</li>
-        <li><strong>خروجی خطا (STDERR):</strong> اگر ماده‌ای خراب بود یا کم بود، صدایش را در می‌آورد که «نشد!»</li>
-      </ul>
-
-      <div class="callout note">
-        <span class="callout-label">چرا خطا جدا از خروجی است؟</span>
-        <p>
-          چون می‌خواهیم بتوانیم نتیجه‌های مفید را در یک فایل ذخیره کنیم، اما خطاها را همان‌جا روی صفحه
-          ببینیم تا سریع متوجه مشکل شویم. اگر هر دو با هم قاطی بودند، مجبور می‌شدیم همه‌چیز را با هم
-          ذخیره یا با هم چاپ کنیم.
-        </p>
-      </div>
     </section>
 
     <!-- ============ SECTION 4 ============ -->
@@ -406,11 +296,6 @@ ERROR network down</pre>
         <span class="section-num">04</span>
         <h2 class="section-title">تغییر مسیر لوله‌ها (Redirection)</h2>
       </div>
-
-      <p>
-        حالا که فهمیدیم هر دستور سه لوله دارد، می‌توانیم <strong>مقصد</strong> آن‌ها را عوض کنیم.
-        یعنی به جای اینکه خروجی روی صفحه برود، آن را به یک فایل بفرستیم.
-      </p>
 
       <div class="table-wrap">
         <table>
@@ -421,17 +306,17 @@ ERROR network down</pre>
             <tr>
               <td><code>&gt;</code></td>
               <td>رونویسی</td>
-              <td>خروجی را در فایل می‌نویسد. اگر فایل از قبل باشد، <strong>محتوای قبلی پاک می‌شود</strong>.</td>
+              <td>خروجی را در فایل می‌نویسد؛ محتوای قبلی پاک می‌شود.</td>
             </tr>
             <tr>
               <td><code>&gt;&gt;</code></td>
               <td>افزودن</td>
-              <td>خروجی را به <strong>انتهای فایل</strong> اضافه می‌کند و قبلی‌ها را نگه می‌دارد.</td>
+              <td>خروجی را به انتهای فایل اضافه می‌کند.</td>
             </tr>
             <tr>
               <td><code>&lt;</code></td>
               <td>ورودی از فایل</td>
-              <td>به جای کیبورد، محتوای فایل را به عنوان ورودی دستور می‌دهد.</td>
+              <td>به جای کیبورد، محتوای فایل را می‌خواند.</td>
             </tr>
             <tr>
               <td><code>2&gt;</code></td>
@@ -442,54 +327,20 @@ ERROR network down</pre>
         </table>
       </div>
 
-      <h3>۱. ذخیره خروجی با <code>&gt;</code></h3>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;">$ ls -l &gt; file_list.txt</pre>
+        <pre style="direction:ltr;text-align:left;">$ ls -l &gt; file_list.txt
+$ echo "New log entry" &gt;&gt; system.log
+$ wc -l &lt; file_list.txt
+$ ls /root 2&gt; errors.log
+$ ls /root 2&gt; /dev/null</pre>
       </div>
-      <p>
-        خروجی <code>ls -l</code> به جای اینکه روی صفحه چاپ شود، داخل فایل <code>file_list.txt</code> ذخیره می‌شود.
-      </p>
-
-      <h3>۲. اضافه کردن به انتهای فایل با <code>&gt;&gt;</code></h3>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;">$ echo "New log entry" &gt;&gt; system.log</pre>
-      </div>
-      <p>
-        این خط، یک پیام جدید به آخر فایل <code>system.log</code> اضافه می‌کند؛ بدون اینکه نوشته‌های قبلی از بین بروند.
-      </p>
-
-      <h3>۳. خواندن ورودی از فایل با <code>&lt;</code></h3>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;">$ wc -l &lt; file_list.txt</pre>
-      </div>
-      <p>
-        دستور <code>wc</code> معمولاً منتظر می‌ماند تا شما از کیبورد چیزی تایپ کنید. با <code>&lt;</code>
-        می‌گوییم: «به جای کیبورد، محتوای این فایل را بخوان».
-      </p>
-
-      <h3>۴. فرستادن فقط خطاها به فایل با <code>2&gt;</code></h3>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;">$ ls /root 2&gt; errors.log</pre>
-      </div>
-      <p>
-        وقتی با کاربر عادی وارد پوشه <code>/root</code> می‌شوید، سیستم خطا می‌دهد. با <code>2&gt;</code>
-        آن خطا را داخل فایل <code>errors.log</code> ذخیره می‌کنیم.
-      </p>
 
       <div class="callout note">
         <span class="callout-label">سیاه‌چاله لینوکس: /dev/null</span>
         <p>
-          اگر بخواهیم خطاها را <strong>کاملاً نادیده بگیریم</strong>، آن‌ها را به <code>/dev/null</code> می‌فرستیم.
-          این یک فایل مخصوص است که هر چیزی داخلش برود، برای همیشه ناپدید می‌شود:
+          <code>/dev/null</code> یک فایل ویژه است که هر چیزی به آن فرستاده شود، برای همیشه ناپدید می‌شود.
         </p>
-        <div class="code-block" style="margin-top:10px;">
-          <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-          <pre style="direction:ltr;text-align:left;">$ ls /root 2&gt; /dev/null</pre>
-        </div>
       </div>
     </section>
 
@@ -501,8 +352,8 @@ ERROR network down</pre>
       </div>
 
       <p>
-        پایپینگ یعنی: <strong>خروجی یک دستور را مستقیم بدهیم به ورودی دستور بعدی</strong>.
-        نماد آن خط عمودی <code>|</code> است.
+        پایپینگ یعنی خروجی (<bdi>STDOUT</bdi>) یک دستور، مستقیم برود به ورودی (<bdi>STDIN</bdi>)
+        دستور بعدی. نمادش <code>|</code> است.
       </p>
 
       <div class="code-block">
@@ -510,86 +361,55 @@ ERROR network down</pre>
         <pre style="direction:ltr;text-align:left;">[ دستور اول ] ──خروجی──► | ──ورودی──► [ دستور دوم ]</pre>
       </div>
 
-      <h3>مثال: دیدن زمان پاسخ سرور</h3>
-      <p>
-        دستور <code>ping</code> خروجی زیادی دارد. فرض کنید فقط خط‌هایی را می‌خواهیم که کلمه <code>time=</code>
-        در آن‌ها باشد:
-      </p>
-
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ ping -c 4 8.8.8.8 | grep "time="</pre>
       </div>
 
-      <p>خروجی چیزی شبیه این می‌شود:</p>
-
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Output</span></div>
         <pre style="direction:ltr;text-align:left;">64 bytes from 8.8.8.8: icmp_seq=1 ttl=115 time=14.2 ms</pre>
       </div>
-
-      <div class="callout note">
-        <span class="callout-label">چه اتفاقی افتاد؟</span>
-        <p>
-          دستور <code>ping</code> خروجی‌اش را تولید کرد. به جای اینکه روی صفحه چاپ شود، از طریق
-          <code>|</code> رفت به دستور <code>grep</code>. بعد <code>grep</code> فقط خط‌هایی را نگه داشت
-          که <code>time=</code> داشتند و بقیه را دور ریخت.
-        </p>
-      </div>
     </section>
 
-    <!-- ============ SECTION 6 ============ -->
+    <!-- ============ SECTION 6 : PRACTICAL SCENARIO ============ -->
     <section class="section fade-in" id="s6">
       <div class="section-head">
         <span class="section-num">06</span>
-        <h2 class="section-title">خواندن فایل: <code>cat</code> در برابر <code>less</code></h2>
+        <h2 class="section-title">سناریوی عملی: چالش خط مقدم سرور</h2>
       </div>
+
+      <p>
+        شما مدیر سرور هستید و از شما خواسته‌اند:
+        <strong>تعداد دقیق خطاهایی (<bdi>error</bdi>) که در ۱۰۰۰ خط آخر لاگ سیستم رخ داده را پیدا کنید.</strong>
+      </p>
 
       <div class="card-grid">
         <div class="card">
-          <div class="card-title"><code>cat</code></div>
-          <div class="card-desc">
-            <strong>کارش:</strong> کل محتوای فایل را یکجا می‌ریزد روی صفحه.
-            <br><br>
-            <strong>مناسب برای:</strong> فایل‌های کوچک و کوتاه.
-            <br><br>
-            <strong>مثال:</strong> <code>cat file1.txt file2.txt &gt; combined.txt</code>
-            — محتوای دو فایل را پشت سر هم داخل یک فایل جدید می‌ریزد.
-          </div>
+          <div class="card-title">مرحله ۱: استخراج ۱۰۰۰ خط آخر</div>
+          <div class="card-desc"><code>$ tail -n 1000 system.log</code></div>
         </div>
         <div class="card">
-          <div class="card-title"><code>less</code></div>
-          <div class="card-desc">
-            <strong>کارش:</strong> فایل را <strong>صفحه‌به‌صفحه</strong> نشان می‌دهد و شما با کلیدهای
-            کیبورد ورق می‌زنید.
-            <br><br>
-            <strong>مناسب برای:</strong> فایل‌های بزرگ و لاگ‌های چند گیگابایتی.
-          </div>
+          <div class="card-title">مرحله ۲: فیلتر کردن کلمه خطا</div>
+          <div class="card-desc"><code>$ grep -i "error"</code></div>
+        </div>
+        <div class="card">
+          <div class="card-title">مرحله ۳: شمارش تعداد خطوط</div>
+          <div class="card-desc"><code>$ wc -l</code></div>
         </div>
       </div>
 
-      <h3>کلیدهای مهم داخل <code>less</code></h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>کلید</th><th>کارش</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>Space</code></td><td>صفحه بعد</td></tr>
-            <tr><td><code>b</code></td><td>صفحه قبل</td></tr>
-            <tr><td><code>g</code></td><td>پرش به اول فایل</td></tr>
-            <tr><td><code>G</code></td><td>پرش به آخر فایل</td></tr>
-            <tr><td><code>/pattern</code></td><td>جستجوی یک کلمه یا الگو در متن</td></tr>
-            <tr><td><code>q</code></td><td>خروج از <code>less</code></td></tr>
-          </tbody>
-        </table>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ tail -n 1000 system.log | grep -i "error" | wc -l
+142</pre>
       </div>
 
-      <div class="callout warn">
-        <span class="callout-label">هشدار</span>
+      <div class="callout key">
+        <span class="callout-label">نکته</span>
         <p>
-          روی فایل‌های بزرگ از <code>cat</code> استفاده نکنید؛ ممکن است ترمینال را قفل کند یا
-          حافظه را اشغال کند. برای مرور امن از <code>less</code> استفاده کنید.
+          این ترکیب ساده در یک خط، جایگزین ساعت‌ها اسکرول کردن در فایل‌های چشمی می‌شود؛
+          جادوی خط لوله (<bdi>Pipeline</bdi>) همین است.
         </p>
       </div>
     </section>
@@ -598,51 +418,242 @@ ERROR network down</pre>
     <section class="section fade-in" id="s7">
       <div class="section-head">
         <span class="section-num">07</span>
+        <h2 class="section-title">خواندن فایل: <code>cat</code> در برابر <code>less</code></h2>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title"><code>cat</code></div>
+          <div class="card-desc">
+            کل محتوا را یکجا روی صفحه می‌ریزد. مناسب فایل‌های کوچک.
+            <br><br>
+            <strong>مثال:</strong> <code>cat file1.txt file2.txt &gt; combined.txt</code>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><code>less</code></div>
+          <div class="card-desc">
+            فایل را صفحه‌به‌صفحه نشان می‌دهد. مناسب فایل‌های بزرگ.
+            <br><br>
+            کلیدها: <code>Space</code> صفحه بعد، <code>b</code> صفحه قبل، <code>g</code>/<code>G</code> ابتدا/انتها،
+            <code>/pattern</code> جستجو، <code>q</code> خروج.
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-label">هشدار</span>
+        <p>
+          برای فایل‌های حجیم از <code>cat</code> استفاده نکنید؛ ترمینال را قفل می‌کند. از <code>less</code> استفاده کنید.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 8 ============ -->
+    <section class="section fade-in" id="s8">
+      <div class="section-head">
+        <span class="section-num">08</span>
         <h2 class="section-title">دیدن اول و آخر فایل: <code>head</code> و <code>tail</code></h2>
       </div>
 
-      <h3><code>head</code>: نگاه به اول فایل</h3>
-      <p>
-        دستور <code>head</code> چند خط <strong>اول</strong> فایل را نشان می‌دهد. عددی که با <code>-n</code>
-        می‌دهیم، تعداد خط‌هاست:
-      </p>
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;">$ head -n 20 /var/log/syslog</pre>
-      </div>
-      <p>یعنی: «۲۰ خط اول فایل <code>syslog</code> را به من نشان بده».</p>
+        <pre style="direction:ltr;text-align:left;"># ۲۰ خط اول فایل
+$ head -n 20 /var/log/syslog
 
-      <h3><code>tail</code>: نگاه به آخر فایل</h3>
-      <p>
-        دستور <code>tail</code> چند خط <strong>آخر</strong> فایل را نشان می‌دهد. خطاهای جدید معمولاً
-        در انتهای فایل لاگ نوشته می‌شوند، پس این دستور خیلی پرکاربرد است:
-      </p>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;">$ tail -n 50 /var/log/syslog</pre>
-      </div>
-      <p>یعنی: «۵۰ خط آخر فایل <code>syslog</code> را به من نشان بده».</p>
+# ۵۰ خط آخر فایل
+$ tail -n 50 /var/log/syslog
 
-      <h3>سوئیچ <code>-f</code>: پایش زنده</h3>
-      <p>
-        این جذاب‌ترین گزینه است. با <code>-f</code> فایل باز می‌ماند و هر خط جدیدی که به آن اضافه شود،
-        همان لحظه روی صفحه چاپ می‌شود. این ابزار شماره یک مدیران سرور برای دیدن خطاهای لحظه‌ای است:
-      </p>
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;">$ tail -f /var/log/syslog
-# برای خروج: Ctrl+C</pre>
+# پایش زنده: هر خط جدید همان لحظه چاپ می‌شود
+$ tail -f /var/log/syslog
+# خروج با Ctrl+C</pre>
       </div>
 
       <div class="callout note">
         <span class="callout-label">نکته</span>
         <p>
-          می‌توانید <code>tail -f</code> را با پایپ ترکیب کنید تا فقط خطاهای لحظه‌ای را ببینید:
-          <code>tail -f syslog | grep "ERROR"</code>
+          ترکیب <code>tail -f syslog | grep "ERROR"</code> یک رادار زنده برای دیدن خطاهای لحظه‌ای است.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 9 : FIND, WHICH, WHEREIS ============ -->
+    <section class="section fade-in" id="s9">
+      <div class="section-head">
+        <span class="section-num">09</span>
+        <h2 class="section-title">رادار سیستم: جستجو در هزارتوی دایرکتوری‌ها</h2>
+      </div>
+
+      <h3>۱. ابزار سنگین‌وزن: <code>find</code> (جستجوی فایل در سیستم‌فایل)</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;"># جستجو با Wildcard در مسیر فعلی
+$ find . -name "*.log"
+
+# پیدا کردن پوشه‌ها با نام docs بدون حساسیت به حروف
+$ find /home -type d -iname "docs"</pre>
+      </div>
+
+      <ul>
+        <li><code>-name "*.log"</code>: جستجو بر اساس نام (با Wildcard).</li>
+        <li><code>-type d</code>: فقط دایرکتوری‌ها را پیدا کن.</li>
+        <li><code>-iname "docs"</code>: مثل <code>-name</code> ولی بدون حساسیت به بزرگی/کوچکی حروف (<bdi>case-insensitive</bdi>).</li>
+      </ul>
+
+      <h3>۲. ردیاب باینری: <code>which</code> (یافتن فایل اجرایی دستورات)</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ which ls
+/usr/bin/ls</pre>
+      </div>
+      <p>
+        مسیر دقیق فایل اجرایی یک دستور را برمی‌گرداند.
+      </p>
+
+      <h3>۳. ردیاب جامع: <code>whereis</code> (یافتن فایل اجرایی و راهنما)</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ whereis bash
+/usr/bin/bash /usr/share/man/man1/bash.1.gz</pre>
+      </div>
+      <p>
+        هم فایل اجرایی و هم فایل‌های راهنما (<bdi>man pages</bdi>) را پیدا می‌کند.
+      </p>
+    </section>
+
+    <!-- ============ SECTION 10 : GREP & CUT ============ -->
+    <section class="section fade-in" id="s10">
+      <div class="section-head">
+        <span class="section-num">10</span>
+        <h2 class="section-title">شکارچیان الگو و برش داده (<code>grep</code> &amp; <code>cut</code>)</h2>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title"><code>grep</code> — فیلتر کردن خطوط</div>
+          <div class="card-desc">
+            استخراج تمام خطوطی که شامل یک کلمه یا الگوی خاص هستند.
+            <br><br>
+            <code>$ grep "error" system.log</code>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><code>cut</code> — برش ستون‌ها</div>
+          <div class="card-desc">
+            استخراج ستون‌های خاص از یک فایل ساختاریافته.
+            <br><br>
+            <code>$ cut -d ':' -f 1 /etc/passwd</code>
+            <br><br>
+            خروجی: <code>root</code>، <code>daemon</code>، <code>bin</code>...
+          </div>
+        </div>
+      </div>
+
+      <h3>سوئیچ‌های مهم <code>grep</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>سوئیچ</th><th>عملکرد</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>-i</code></td><td>جستجو بدون حساسیت به حروف</td></tr>
+            <tr><td><code>-v</code></td><td>برعکس کردن (نمایش خطوطی که کلمه را <strong>ندارند</strong>)</td></tr>
+            <tr><td><code>-n</code></td><td>نمایش شماره خط در خروجی</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>توضیح <code>cut</code> با مثال</h3>
+      <p>
+        فایل <code>/etc/passwd</code> با علامت <code>:</code> از هم جدا شده است. با
+        <code>-d ':'</code> جداکننده را تعیین می‌کنیم و با <code>-f 1</code> می‌گوییم فقط
+        <strong>ستون اول</strong> (نام کاربری) را نشان بده:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ cut -d ':' -f 1 /etc/passwd
+root
+daemon
+bin</pre>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 11 : WC ============ -->
+    <section class="section fade-in" id="s11">
+      <div class="section-head">
+        <span class="section-num">11</span>
+        <h2 class="section-title">آمارگیری سریع و شمارش خروجی (<code>wc</code>)</h2>
+      </div>
+
+      <p>
+        دستور <bdi>Word Count</bdi> (<code>wc</code>) ابزار اصلی برای تبدیل داده‌های متنی به اعداد قابل تحلیل است.
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ wc system.log
+1500    45000    300000    system.log
+# خطوط   کلمات    بایت‌ها</pre>
+      </div>
+
+      <h3>سوئیچ‌های طلایی در پایپینگ</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">شمارش تعداد خطوط (<code>-l</code>)</div>
+          <div class="card-desc">
+            <code>$ ls -l /etc | wc -l</code>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">شمارش تعداد کلمات (<code>-w</code>)</div>
+          <div class="card-desc">
+            <code>$ wc -w system.log</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 12 : TAKEAWAYS & LEVEL UP ============ -->
+    <section class="section fade-in" id="s12">
+      <div class="section-head">
+        <span class="section-num">12</span>
+        <h2 class="section-title">جمع‌بندی ماموریت امروز و تمرین‌های <bdi>Level Up</bdi></h2>
+      </div>
+
+      <h3>جمع‌بندی ماموریت امروز (<bdi>Takeaways</bdi>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>موضوع</th><th>خلاصه</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>تفاوت ابزارها</td>
+              <td><strong>Wildcards</strong> برای پیدا کردن فایل‌ها، <strong>Regex</strong> برای داخل متن‌ها.</td>
+            </tr>
+            <tr>
+              <td>معماری I/O</td>
+              <td>ورودی (0)، خروجی موفق (1) و خروجی خطا (2) کاملاً مجزا و قابل کنترل (<code>&gt;</code>) هستند.</td>
+            </tr>
+            <tr>
+              <td>پایپینگ (<code>|</code>)</td>
+              <td>چسباندن ابزارهای کوچک برای ساخت راه‌حل‌های پردازشی بزرگ.</td>
+            </tr>
+            <tr>
+              <td>چاقوی سوئیسی متن</td>
+              <td><code>cat</code> (ریختن کامل)، <code>less</code> (مطالعه امن)، <code>head/tail</code> (برش)، <code>grep</code> (جستجو) و <code>wc</code> (آمارگیری).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout key">
+        <span class="callout-label">نقل‌قول پایانی</span>
+        <p>
+          «در معماری لینوکس همه‌چیز یک فایل است، و تسلط بر پردازش متن، قدرت مطلق شماست.»
         </p>
       </div>
 
-      <!-- ============ EXERCISE BOX ============ -->
       <div class="exercise-box">
         <div class="exercise-title">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -650,12 +661,23 @@ ERROR network down</pre>
             <path d="M2 3.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1"/>
             <path d="M5 2v2M11 2v2M5 7h6M5 10h4"/>
           </svg>
-          تمرین‌های این هفته
+          تمرین برای منزل (Level Up)
         </div>
         <ol class="exercise-list">
-          <li><strong>چالش ۱: کارخانه پردازش لاگ</strong> — یک فایل به نام <code>system.log</code> با چند خط (شامل چند خط <code>ERROR</code>) بسازید. سپس با یک خط لوله (Pipe) که از <code>cat</code> یا <code>tail</code>، <code>grep</code> و <code>wc -l</code> استفاده می‌کند، تعداد دقیق خطاهای <code>ERROR</code> را بشمارید.</li>
-          <li><strong>چالش ۲: کنترل جریان‌ها و سیاه‌چاله</strong> — خروجی موفق دستور <code>ls -l</code> را در فایل <code>file_list.txt</code> ذخیره کنید (با <code>&gt;</code>) و یک پیام جدید را با <code>&gt;&gt;</code> به انتهای <code>system.log</code> اضافه کنید. سپس خطای دستور <code>ls /root</code> را با <code>2&gt;</code> به فایل <code>errors.log</code> بفرستید و در نهایت یک بار خطاها را با <code>2&gt; /dev/null</code> کلاً ناپدید کنید.</li>
-          <li><strong>چالش ۳: رادار زنده مدیر سرور</strong> — با <code>head -n 20</code> و <code>tail -n 50</code> بخش‌های ابتدا و انتهای <code>/var/log/syslog</code> را بررسی کنید، سپس با <code>tail -f</code> حالت پایش زنده را اجرا کنید. همچنین تفاوت کاربرد <code>ls *.log</code> (Wildcard) با <code>grep "error[0-9]" server.log</code> (Regex) را در یک جمله توضیح دهید.</li>
+          <li>
+            <strong>چالش ۱: کاوش در راهنما (Exploring manual)</strong> — با خواندن <code>man grep</code> آپشنی را پیدا کنید
+            که کار <code>grep | wc -l</code> را به تنهایی انجام دهد (یعنی فقط تعداد تطابق‌ها را در خروجی چاپ کند).
+          </li>
+          <li>
+            <strong>چالش ۲: جستجوی عمیق (Deep Search)</strong> — دستوری بنویسید که کل پوشه <code>/etc</code> و تمام
+            زیرشاخه‌های آن را به صورت بازگشتی جستجو کرده و فایل‌های با پسوند <code>.conf</code> را پیدا کند.
+            (نیاز به دستور <code>find</code>)
+          </li>
+          <li>
+            <strong>چالش ۳: برش دقیق (Precise Cut)</strong> — شما یک فایل بزرگ به نام <code>data.csv</code> دارید.
+            با ترکیب <code>head</code> و <code>tail</code> و دستورات پایپ (<code>|</code>) کاری کنید که دقیقاً فقط
+            خط ۱۰۰۰ تا ۱۰۱۰ روی صفحه چاپ شود.
+          </li>
         </ol>
       </div>
 
@@ -665,59 +687,59 @@ ERROR network down</pre>
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 8.5l4 4 8-9"/>
           </svg>
-          پاسخ تمرین‌ها
+          پاسخ تمرین‌های Level Up
         </div>
         <ol class="exercise-list">
-          <li><strong>پاسخ چالش ۱: کارخانه پردازش لاگ</strong>
+          <li>
+            <strong>پاسخ چالش ۱: کاوش در راهنما</strong>
+            <p>
+              آپشن مورد نظر <code>-c</code> (مخفف <bdi>count</bdi>) است. با اجرای <code>man grep</code> و جستجوی
+              <code>-c</code> می‌بینید که فقط تعداد خطوط منطبق را چاپ می‌کند:
+            </p>
             <div class="code-block" style="margin-top:10px;">
               <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-              <pre style="direction:ltr;text-align:left;">$ echo -e "INFO boot\nERROR disk full\nINFO ok\nERROR net down" &gt; system.log
-$ cat system.log | tail -n 59 | grep "ERROR" | wc -l
-2</pre>
+              <pre style="direction:ltr;text-align:left;">$ grep -c -i "error" system.log
+142</pre>
             </div>
             <p>
-              <code>cat</code> فایل را می‌خواند، <code>tail -n 59</code> خطوط مورد نظر را نگه می‌دارد،
-              <code>grep "ERROR"</code> فقط خطوط حاوی کلمه <code>ERROR</code> را فیلتر می‌کند و
-              <code>wc -l</code> تعداد خطوط باقی‌مانده را می‌شمارد. نتیجه <code>2</code> است.
+              یعنی به جای <code>grep -i "error" system.log | wc -l</code> می‌توان فقط از <code>grep -c</code> استفاده کرد.
             </p>
           </li>
 
-          <li><strong>پاسخ چالش ۲: کنترل جریان‌ها و سیاه‌چاله</strong>
+          <li>
+            <strong>پاسخ چالش ۲: جستجوی عمیق</strong>
             <div class="code-block" style="margin-top:10px;">
               <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-              <pre style="direction:ltr;text-align:left;">$ ls -l &gt; file_list.txt
-$ echo "New log entry" &gt;&gt; system.log
-$ ls /root 2&gt; errors.log
-$ ls /root 2&gt; /dev/null</pre>
+              <pre style="direction:ltr;text-align:left;">$ find /etc -type f -name "*.conf"</pre>
             </div>
             <p>
-              <code>&gt;</code> خروجی موفق را جایگزین محتوای فایل می‌کند، <code>&gt;&gt;</code> آن را به انتهای
-              فایل اضافه می‌کند، <code>2&gt;</code> فقط خطاها را به فایل مقصد می‌فرستد و
-              <code>2&gt; /dev/null</code> خطاها را در سیاه‌چاله لینوکس می‌ریزد تا دیگر نمایش داده نشوند.
+              <code>find</code> به صورت پیش‌فرض بازگشتی (<bdi>recursive</bdi>) عمل می‌کند، یعنی تمام زیرشاخه‌های
+              <code>/etc</code> را هم می‌گردد. <code>-type f</code> یعنی فقط فایل‌های معمولی (نه دایرکتوری) و
+              <code>-name "*.conf"</code> یعنی فایل‌هایی که نامشان به <code>.conf</code> ختم می‌شود.
+              نسخه ساده‌تر: <code>find /etc -name "*.conf"</code>.
             </p>
           </li>
 
-          <li><strong>پاسخ چالش ۳: رادار زنده مدیر سرور</strong>
+          <li>
+            <strong>پاسخ چالش ۳: برش دقیق</strong>
+            <p>
+              برای چاپ خطوط ۱۰۰۰ تا ۱۰۱۰ (یعنی ۱۱ خط)، دو روش رایج وجود دارد:
+            </p>
             <div class="code-block" style="margin-top:10px;">
-              <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-              <pre style="direction:ltr;text-align:left;">$ head -n 20 /var/log/syslog
-$ tail -n 50 /var/log/syslog
-$ tail -f /var/log/syslog
-# خروج با Ctrl+C
-$ less /var/log/syslog
-# کلیدهای مهم: Space/b ، g/G ، /pattern ، q</pre>
+              <div class="code-block-header"><span class="code-block-lang">Bash — روش ۱</span></div>
+              <pre style="direction:ltr;text-align:left;">$ head -n 1010 data.csv | tail -n 11</pre>
             </div>
             <p>
-              <code>head -n 20</code> بیست خط اول فایل را نشان می‌دهد، <code>tail -n 50</code> پنجاه خط آخر
-              را که محل تجمع خطاهای جدید است، و <code>tail -f</code> فایل را باز نگه می‌دارد و خطوط جدید
-              را زنده چاپ می‌کند (با <code>Ctrl+C</code> خارج می‌شوید). <code>less</code> هم برای مرور امن
-              فایل‌های بزرگ استفاده می‌شود.
+              اول ۱۰۱۰ خط اول را با <code>head</code> می‌گیریم، سپس از آن ۱۱ خط آخر را با <code>tail</code>
+              برمی‌داریم که دقیقاً خطوط ۱۰۰۰ تا ۱۰۱۰ می‌شوند.
             </p>
+            <div class="code-block" style="margin-top:10px;">
+              <div class="code-block-header"><span class="code-block-lang">Bash — روش ۲</span></div>
+              <pre style="direction:ltr;text-align:left;">$ tail -n +1000 data.csv | head -n 11</pre>
+            </div>
             <p>
-              <strong>تفاوت Wildcard و Regex:</strong> <code>ls *.log</code> یک Wildcard است که توسط شل
-              پردازش می‌شود و برای پیدا کردن <strong>نام فایل‌ها</strong> در مسیر کاربرد دارد؛ اما
-              <code>grep "error[0-9]" server.log</code> یک Regex است که توسط ابزار <code>grep</code> پردازش
-              می‌شود و برای پیدا کردن <strong>الگو در محتوای متنی</strong> فایل‌ها استفاده می‌شود.
+              در روش دوم <code>tail -n +1000</code> از خط ۱۰۰۰ به بعد را می‌گیرد و <code>head -n 11</code>
+              فقط ۱۱ خط اول آن را نگه می‌دارد؛ نتیجه همان خطوط ۱۰۰۰ تا 1010 است.
             </p>
           </li>
         </ol>
