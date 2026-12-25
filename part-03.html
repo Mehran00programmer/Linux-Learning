@@ -44,7 +44,7 @@
     <div class="toc-header">فهرست مطالب این قسمت</div>
     <ul class="toc-list">
       <li><a class="toc-link" href="#s1"><span class="num">01</span><span>لینوکس یک کارخانه است، نه یک انبار!</span></a></li>
-      <li><a class="toc-link" href="#s2"><span class="num">02</span><span>تفاوت Wildcard و Regex به زبان ساده</span></a></li>
+      <li><a class="toc-link" href="#s2"><span class="num">02</span><span>تفاوت Wildcard و Regex با مثال واقعی</span></a></li>
       <li><a class="toc-link" href="#s3"><span class="num">03</span><span>سه لوله هر دستور: جریان‌های استاندارد</span></a></li>
       <li><a class="toc-link" href="#s4"><span class="num">04</span><span>تغییر مسیر لوله‌ها (Redirection)</span></a></li>
       <li><a class="toc-link" href="#s5"><span class="num">05</span><span>اتصال لوله‌ها به هم (Piping)</span></a></li>
@@ -145,60 +145,197 @@
       </div>
     </section>
 
-    <!-- ============ SECTION 2 ============ -->
+    <!-- ============ SECTION 2 : WILDCARD vs REGEX (REWRITTEN) ============ -->
     <section class="section fade-in" id="s2">
       <div class="section-head">
         <span class="section-num">02</span>
-        <h2 class="section-title">تفاوت Wildcard و Regex به زبان ساده</h2>
+        <h2 class="section-title">تفاوت Wildcard و Regex با مثال واقعی</h2>
       </div>
 
       <p>
-        این دو ابزار شبیه هم هستند اما کارشان کاملاً فرق دارد. یکی برای <strong>اسم فایل‌ها</strong> است
-        و دیگری برای <strong>متن داخل فایل‌ها</strong>.
+        اسم این دو تا قلمبه است، اما ماجرا خیلی ساده است. هر دو در واقع جواب یک سؤال‌اند،
+        فقط سؤال‌ها فرق دارند:
       </p>
 
-      <h3>Wildcard: جستجو در اسم فایل‌ها</h3>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title">سؤال ۱: «کدوم فایل‌ها رو می‌خوام؟»</div>
+          <div class="card-desc">
+            ابزارش: <strong>Wildcard</strong><br>
+            مثال: <code>ls *.jpg</code><br>
+            یعنی «فایل‌هایی که اسمشون به <code>.jpg</code> ختم می‌شه رو نشون بده».
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">سؤال ۲: «داخل فایل، کدوم خط‌ها رو می‌خوام؟»</div>
+          <div class="card-desc">
+            ابزارش: <strong>Regex</strong><br>
+            مثال: <code>grep "ERROR" server.log</code><br>
+            یعنی «از داخل فایل، خط‌هایی که کلمه <code>ERROR</code> دارن رو نشون بده».
+          </div>
+        </div>
+      </div>
+
       <p>
-        وقتی چیزی تایپ می‌کنید و <code>*</code> یا <code>?</code> می‌گذارید، در واقع به خود شل
-        (<bdi>Bash</bdi>) می‌گویید: «اسم فایل‌هایی را به من بده که با این الگو جور باشند».
+        حالا بیایید هر کدام را با یک مثال واقعی و قابل دیدن، جدا جدا ببینیم.
       </p>
 
+      <h3>Wildcard: دنبال الگو در <strong>اسم فایل‌ها</strong></h3>
+
+      <p>فرض کنید داخل پوشه‌ای این فایل‌ها را داریم:</p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">پوشه فعلی</span></div>
+        <pre style="direction:ltr;text-align:left;">photo1.jpg
+photo2.jpg
+photo10.jpg
+notes.txt
+report.pdf</pre>
+      </div>
+
+      <p>حالا چند دستور می‌زنیم و می‌بینیم چه چیزی برمی‌گردد:</p>
+
+      <p><strong>الف) <code>ls *.jpg</code></strong> — علامت <code>*</code> یعنی «هر چیزی، هر تعداد کاراکتر»:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
+        <pre style="direction:ltr;text-align:left;">photo1.jpg
+photo2.jpg
+photo10.jpg</pre>
+      </div>
+      <p>
+        چون هر سه تا آخرشان <code>.jpg</code> است، هر سه برگشتند.
+      </p>
+
+      <p><strong>ب) <code>ls photo?.jpg</code></strong> — علامت <code>?</code> یعنی «فقط <strong>یک</strong> کاراکتر»:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
+        <pre style="direction:ltr;text-align:left;">photo1.jpg
+photo2.jpg</pre>
+      </div>
+      <p>
+        چرا <code>photo10.jpg</code> نیامد؟ چون بین کلمه <code>photo</code> و <code>.jpg</code> دو کاراکتر
+        (<code>1</code> و <code>0</code>) فاصله است، ولی <code>?</code> فقط جای <strong>یک</strong> کاراکتر می‌نشیند.
+      </p>
+
+      <p><strong>ج) <code>ls photo[12].jpg</code></strong> — کروشه <code>[12]</code> یعنی «یکی از این دو»:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
+        <pre style="direction:ltr;text-align:left;">photo1.jpg
+photo2.jpg</pre>
+      </div>
+      <p>
+        چون فقط یکی از کاراکترهای <code>1</code> یا <code>2</code> را قبول می‌کند.
+      </p>
+
+      <div class="callout note">
+        <span class="callout-label">خلاصه Wildcard</span>
+        <p>
+          فقط سه تا نماد داریم: <code>*</code> (هر تعداد)، <code>?</code> (یک کاراکتر)، <code>[abc]</code>
+          (یکی از داخل کروشه). این‌ها را کنار اسم فایل می‌نویسیم تا شل (Bash) فایل‌های هم‌خوان را برایمان پیدا کند.
+        </p>
+      </div>
+
+      <h3>Regex: دنبال الگو در <strong>متن داخل فایل</strong></h3>
+
+      <p>فرض کنید داخل فایل <code>server.log</code> این خطوط را داریم:</p>
+
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">محتوای server.log</span></div>
+        <pre style="direction:ltr;text-align:left;">INFO server started
+ERROR disk full
+INFO user login
+ERROR network down
+error2 retry failed</pre>
+      </div>
+
+      <p>حالا چند بار <code>grep</code> می‌زنیم:</p>
+
+      <p><strong>الف) <code>grep "ERROR" server.log</code></strong> — دنبال کلمه دقیق:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
+        <pre style="direction:ltr;text-align:left;">ERROR disk full
+ERROR network down</pre>
+      </div>
+      <p>
+        خط <code>error2 retry failed</code> نیامد، چون <code>grep</code> به بزرگی و کوچکی حروف حساس است
+        و <code>error</code> با <code>ERROR</code> فرق دارد (با سوئیچ <code>-i</code> حساسیت به حروف را
+        می‌توان برداشت).
+      </p>
+
+      <p>
+        <strong>ب) <code>grep "ERROR.*full" server.log</code></strong> — در Regex، نقطه یعنی «یک کاراکتر»
+        و ستاره یعنی «هر تعداد بار»، پس <code>.*</code> یعنی «هر چیزی، هر تعداد»:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
+        <pre style="direction:ltr;text-align:left;">ERROR disk full</pre>
+      </div>
+      <p>
+        یعنی: خطی که <code>ERROR</code> داشته باشد، بعدش هر چیزی، بعدش <code>full</code>.
+      </p>
+
+      <p>
+        <strong>ج) <code>grep "error[0-9]" server.log</code></strong> — <code>[0-9]</code> یعنی «یک عدد
+        بین ۰ تا ۹»:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">خروجی</span></div>
+        <pre style="direction:ltr;text-align:left;">error2 retry failed</pre>
+      </div>
+      <p>
+        یعنی: کلمه <code>error</code> که بلافاصله بعدش یک عدد باشد.
+      </p>
+
+      <div class="callout note">
+        <span class="callout-label">نکته</span>
+        <p>
+          در <code>grep</code> کار روزمره با یک کلمه ساده (مثل <code>"ERROR"</code>) هم انجام می‌شود؛
+          Regex وقتی به کار می‌آید که بخواهیم شرط دقیق‌تری بگذاریم، مثل «بعدش یک عدد باشد» یا «بین دو کلمه
+          هر چیزی باشد».
+        </p>
+      </div>
+
+      <h3>مقایسه کنار هم</h3>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>نماد</th><th>معنی</th><th>مثال</th></tr>
+            <tr><th></th><th>Wildcard</th><th>Regex</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>*</code></td><td>هر تعداد کاراکتر (حتی صفر)</td><td><code>*.log</code> → هر فایلی که به <code>.log</code> ختم شود</td></tr>
-            <tr><td><code>?</code></td><td>فقط یک کاراکتر</td><td><code>file?.txt</code> → <code>file1.txt</code>، <code>fileA.txt</code></td></tr>
-            <tr><td><code>[abc]</code></td><td>یکی از حروف داخل کروشه</td><td><code>file[123].txt</code> → <code>file1.txt</code>، <code>file2.txt</code></td></tr>
+            <tr>
+              <td>کجا تایپ می‌شود</td>
+              <td>در دستورهایی که روی فایل کار می‌کنند: <code>ls</code>، <code>cp</code>، <code>rm</code></td>
+              <td>در دستورهایی که داخل فایل را می‌گردند: <code>grep</code>، <code>sed</code>، <code>awk</code></td>
+            </tr>
+            <tr>
+              <td>دنبال چه چیزی می‌گردد</td>
+              <td>اسم فایل‌ها</td>
+              <td>متن و خطوط داخل فایل</td>
+            </tr>
+            <tr>
+              <td>چه کسی آن را تفسیر می‌کند</td>
+              <td>خود شل (<bdi>Bash</bdi>)، <strong>قبل از</strong> اجرای دستور</td>
+              <td>خود ابزار (مثل <code>grep</code>)، <strong>در حین</strong> خواندن فایل</td>
+            </tr>
+            <tr>
+              <td>معنی <code>*</code></td>
+              <td>هر تعداد کاراکتر (حتی صفر)</td>
+              <td>کاراکتر قبلی، هر تعداد بار — به همین دلیل در Regex برای «هر چیزی» می‌نویسیم <code>.*</code></td>
+            </tr>
+            <tr>
+              <td>مثال</td>
+              <td><code>ls *.log</code></td>
+              <td><code>grep "error[0-9]" server.log</code></td>
+            </tr>
           </tbody>
         </table>
       </div>
 
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;"># همه فایل‌هایی که نامشان به .log ختم می‌شود
-$ ls *.log</pre>
-      </div>
-
-      <h3>Regex: جستجو در متن داخل فایل‌ها</h3>
-      <p>
-        وقتی از <code>grep</code> استفاده می‌کنید و یک الگو می‌دهید، دارید دنبال <strong>الگو داخل
-        محتوای فایل</strong> می‌گردید. Regex قدرت بیشتری دارد و می‌تواند شرط‌های دقیق‌تری بسازد.
-      </p>
-
-      <div class="code-block">
-        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;"># خطوطی که داخلشان "error" بلافاصله بعدش یک عدد باشد
-$ grep "error[0-9]" server.log</pre>
-      </div>
-
       <div class="callout key">
-        <span class="callout-label">جمع‌بندی ساده</span>
+        <span class="callout-label">یک قاعده برای یاد سپردن</span>
         <p>
-          <strong>Wildcard</strong> → دنبال <strong>اسم فایل</strong> می‌گردد (در خط فرمان).<br>
-          <strong>Regex</strong> → دنبال <strong>متن داخل فایل</strong> می‌گردد (در ابزارهایی مثل <code>grep</code>).
+          اگر دستورم روی <strong>فایل‌ها</strong> کار می‌کند (<code>ls</code>، <code>cp</code>، <code>rm</code>) → Wildcard.<br>
+          اگر دستورم <strong>داخل فایل</strong> را می‌گردد (<code>grep</code>، <code>sed</code>) → Regex.
         </p>
       </div>
     </section>
