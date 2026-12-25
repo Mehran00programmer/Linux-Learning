@@ -51,7 +51,7 @@
       <li><a class="toc-link" href="#s6"><span class="num">06</span><span>سناریوی عملی: چالش خط مقدم سرور</span></a></li>
       <li><a class="toc-link" href="#s7"><span class="num">07</span><span>خواندن فایل: cat در برابر less</span></a></li>
       <li><a class="toc-link" href="#s8"><span class="num">08</span><span>دیدن اول و آخر فایل: head و tail</span></a></li>
-      <li><a class="toc-link" href="#s9"><span class="num">09</span><span>رادار سیستم: جستجو در هزارتوی دایرکتوری‌ها</span></a></li>
+      <li><a class="toc-link" href="#s9"><span class="num">09</span><span>پیدا کردن فایل‌ها و برنامه‌ها (find, which, whereis)</span></a></li>
       <li><a class="toc-link" href="#s10"><span class="num">10</span><span>شکارچیان الگو و برش داده (grep &amp; cut)</span></a></li>
       <li><a class="toc-link" href="#s11"><span class="num">11</span><span>آمارگیری سریع و شمارش خروجی (wc)</span></a></li>
       <li><a class="toc-link" href="#s12"><span class="num">12</span><span>جمع‌بندی ماموریت امروز و تمرین‌های Level Up</span></a></li>
@@ -477,48 +477,172 @@ $ tail -f /var/log/syslog
       </div>
     </section>
 
-    <!-- ============ SECTION 9 : FIND, WHICH, WHEREIS ============ -->
+    <!-- ============ SECTION 9 : FIND, WHICH, WHEREIS (REWRITTEN SIMPLE) ============ -->
     <section class="section fade-in" id="s9">
       <div class="section-head">
         <span class="section-num">09</span>
-        <h2 class="section-title">رادار سیستم: جستجو در هزارتوی دایرکتوری‌ها</h2>
+        <h2 class="section-title">پیدا کردن فایل‌ها و برنامه‌ها: <code>find</code>، <code>which</code> و <code>whereis</code></h2>
       </div>
 
-      <h3>۱. ابزار سنگین‌وزن: <code>find</code> (جستجوی فایل در سیستم‌فایل)</h3>
+      <p>
+        هر سه این دستورها «جستجو» می‌کنند، اما هر کدام دنبال چیز متفاوتی می‌گردند. اول این تفاوت را
+        در یک جمله یاد بگیریم:
+      </p>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-title"><code>find</code> → دنبال <strong>فایل و پوشه</strong> می‌گردد</div>
+          <div class="card-desc">
+            مثل یک رادار که کل هارد دیسک را می‌گردد و می‌گوید: «فایل‌هایی که اسمشان به <code>.log</code> ختم می‌شود کجا هستند؟»
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><code>which</code> → دنبال <strong>خودِ برنامه</strong> می‌گردد</div>
+          <div class="card-desc">
+            وقتی دستور <code>ls</code> را می‌زنید، این برنامه واقعاً کجای هارد است؟ <code>which</code> مسیرش را نشان می‌دهد.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><code>whereis</code> → دنبال <strong>برنامه + راهنمایش</strong> می‌گردد</div>
+          <div class="card-desc">
+            مثل <code>which</code> است، اما علاوه بر خود برنامه، مسیر دفترچه راهنمای آن (<code>man</code>) را هم می‌دهد.
+          </div>
+        </div>
+      </div>
+
+      <h3>۱. دستور <code>find</code> — جستجوی فایل و پوشه در کل سیستم</h3>
+      <p>
+        ساختار دستور <code>find</code> سه بخش دارد: <strong>از کجا بگردم؟</strong> + <strong>چه شرطی؟</strong>
+      </p>
+
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
-        <pre style="direction:ltr;text-align:left;"># جستجو با Wildcard در مسیر فعلی
-$ find . -name "*.log"
-
-# پیدا کردن پوشه‌ها با نام docs بدون حساسیت به حروف
-$ find /home -type d -iname "docs"</pre>
+        <pre style="direction:ltr;text-align:left;">$ find  [مسیر شروع]  [شرط جستجو]</pre>
       </div>
 
-      <ul>
-        <li><code>-name "*.log"</code>: جستجو بر اساس نام (با Wildcard).</li>
-        <li><code>-type d</code>: فقط دایرکتوری‌ها را پیدا کن.</li>
-        <li><code>-iname "docs"</code>: مثل <code>-name</code> ولی بدون حساسیت به بزرگی/کوچکی حروف (<bdi>case-insensitive</bdi>).</li>
-      </ul>
+      <p><strong>مثال ۱:</strong> پیدا کردن همه فایل‌های <code>.log</code> در پوشه فعلی و زیرپوشه‌هایش:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ find . -name "*.log"</pre>
+      </div>
 
-      <h3>۲. ردیاب باینری: <code>which</code> (یافتن فایل اجرایی دستورات)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>تکه</th><th>یعنی چه؟</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>.</code></td><td>«از همین پوشه فعلی شروع کن» (و زیرپوشه‌هایش را هم بگرد)</td></tr>
+            <tr><td><code>-name "*.log"</code></td><td>«فایل‌هایی را پیدا کن که اسمشان به <code>.log</code> ختم می‌شود»</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        <strong>مثال ۲:</strong> پیدا کردن <strong>پوشه‌ها</strong> با نام <code>docs</code> داخل پوشه <code>/home</code>،
+        بدون توجه به بزرگ یا کوچک بودن حروف:
+      </p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+        <pre style="direction:ltr;text-align:left;">$ find /home -type d -iname "docs"</pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>تکه</th><th>یعنی چه؟</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/home</code></td><td>«از داخل پوشه home شروع کن»</td></tr>
+            <tr><td><code>-type d</code></td><td>«فقط دنبال پوشه (Directory) بگرد، نه فایل» (حرف <code>d</code> مخفف directory است)</td></tr>
+            <tr><td><code>-iname "docs"</code></td><td>«اسمش docs باشد، فرقی نمی‌کند Docs یا DOCS نوشته شده باشد»</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-label">تفاوت <code>-name</code> و <code>-iname</code></span>
+        <p>
+          <code>-name</code> به بزرگ و کوچک حروف حساس است (مثلاً <code>Docs</code> با <code>docs</code> فرق دارد).
+          <code>-iname</code> حرف <code>i</code> اضافه دارد و یعنی «حساس نباش» (همان <bdi>case-insensitive</bdi>).
+        </p>
+      </div>
+
+      <h3>۲. دستور <code>which</code> — برنامه (فایل اجرایی) کجاست؟</h3>
+      <p>
+        وقتی در ترمینال <code>ls</code> را می‌زنید، سیستم یک برنامه واقعی روی هارد اجرا می‌کند.
+        اگر بخواهید بدانید آن برنامه کجاست، از <code>which</code> استفاده می‌کنید:
+      </p>
+
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ which ls
 /usr/bin/ls</pre>
       </div>
+
       <p>
-        مسیر دقیق فایل اجرایی یک دستور را برمی‌گرداند.
+        یعنی: «برنامه <code>ls</code> در مسیر <code>/usr/bin/ls</code> قرار دارد».
+        فقط هم برای دستورها (برنامه‌های اجرایی) کار می‌کند، نه برای پیدا کردن مثلاً عکس یا فایل متنی شما.
       </p>
 
-      <h3>۳. ردیاب جامع: <code>whereis</code> (یافتن فایل اجرایی و راهنما)</h3>
+      <h3>۳. دستور <code>whereis</code> — برنامه + راهنمای آن کجاست؟</h3>
+      <p>
+        <code>whereis</code> کامل‌تر از <code>which</code> است. هم مسیر برنامه اجرایی را می‌دهد، هم
+        مسیر فایل راهنمای آن (<bdi>man page</bdi>) را:
+      </p>
+
       <div class="code-block">
         <div class="code-block-header"><span class="code-block-lang">Bash</span></div>
         <pre style="direction:ltr;text-align:left;">$ whereis bash
 /usr/bin/bash /usr/share/man/man1/bash.1.gz</pre>
       </div>
-      <p>
-        هم فایل اجرایی و هم فایل‌های راهنما (<bdi>man pages</bdi>) را پیدا می‌کند.
-      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>بخش خروجی</th><th>چیست؟</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/usr/bin/bash</code></td><td>خود برنامه اجرایی bash</td></tr>
+            <tr><td><code>/usr/share/man/man1/bash.1.gz</code></td><td>فایل راهنمای bash (همان که با <code>man bash</code> باز می‌شود)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>جمع‌بندی یک‌خطی</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>دستور</th><th>دنبال چه می‌گردد؟</th><th>مثال</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>find</code></td>
+              <td>فایل‌ها و پوشه‌ها در هر جای هارد</td>
+              <td><code>find . -name "*.log"</code></td>
+            </tr>
+            <tr>
+              <td><code>which</code></td>
+              <td>مسیر فایل اجرایی یک دستور</td>
+              <td><code>which ls</code> → <code>/usr/bin/ls</code></td>
+            </tr>
+            <tr>
+              <td><code>whereis</code></td>
+              <td>مسیر فایل اجرایی + فایل راهنما</td>
+              <td><code>whereis bash</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout key">
+        <span class="callout-label">قاعده ساده برای یاد سپردن</span>
+        <p>
+          می‌خواهی <strong>فایل/پوشه</strong> پیدا کنی؟ → <code>find</code><br>
+          می‌خواهی ببینی <strong>برنامه</strong> کجاست؟ → <code>which</code><br>
+          می‌خواهی <strong>برنامه و راهنمایش</strong> را با هم ببینی؟ → <code>whereis</code>
+        </p>
+      </div>
     </section>
 
     <!-- ============ SECTION 10 : GREP & CUT ============ -->
@@ -739,7 +863,7 @@ bin</pre>
             </div>
             <p>
               در روش دوم <code>tail -n +1000</code> از خط ۱۰۰۰ به بعد را می‌گیرد و <code>head -n 11</code>
-              فقط ۱۱ خط اول آن را نگه می‌دارد؛ نتیجه همان خطوط ۱۰۰۰ تا 1010 است.
+              فقط ۱۱ خط اول آن را نگه می‌دارد؛ نتیجه همان خطوط ۱۰۰۰ تا ۱۰۱۰ است.
             </p>
           </li>
         </ol>
