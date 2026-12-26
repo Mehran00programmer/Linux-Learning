@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="قسمت 03 جزوه مبانی و کاربردهای لینوکس — جادوی خط فرمان؛ جریان‌های استاندارد، پایپینگ و پردازش متن">
+<meta name="author" content="مهران غلامی مقدم">
+<title>قسمت 03 — جادوی خط فرمان؛ جریان‌های استاندارد، پایپینگ و پردازش متن</title>
+<link rel="icon" href="mehran-favicon.ico" sizes="any">
+<link rel="canonical" href="https://mehran00programmer.github.io/Linux-Learning/part-03.html">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="reading-progress">
+  <div class="reading-progress-bar"></div>
+</div>
+
+<header class="doc-header">
+  <div class="page">
+    <div class="hero-badge">قسمت 03</div>
+    <h1 class="doc-title">جادوی خط فرمان؛ جریان‌های استاندارد، پایپینگ و پردازش متن</h1>
+    <p class="doc-subtitle">
+      در این قسمت یاد می‌گیریم چطور مثل یک مدیر سیستم واقعی با فایل‌های بزرگ و لاگ‌ها کار کنیم؛
+      جریان‌های ورودی/خروجی/خطا را کنترل کنیم و با پایپ‌لاین و ابزارهای پردازش متن، داده‌ها را مرحله‌به‌مرحله فیلتر کنیم.
+    </p>
+
+    <div class="author-card">
+      <div class="author-name">مهران غلامی مقدم</div>
+      <a class="author-link" href="https://github.com/Mehran00programmer" target="_blank" rel="noopener noreferrer" aria-label="گیت‌هاب مهران غلامی مقدم">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        github.com/Mehran00programmer
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <aside class="toc-wrap fade-in">
+    <div class="toc-header">فهرست مطالب این قسمت</div>
+    <ul class="toc-list">
+      <li><a class="toc-link" href="#s1"><span class="num">01</span><span>لینوکس یک کارخانه است، نه یک انبار!</span></a></li>
+      <li><a class="toc-link" href="#s2"><span class="num">02</span><span>تفاوت Wildcard و Regex با مثال واقعی</span></a></li>
+      <li><a class="toc-link" href="#s3"><span class="num">03</span><span>سه لوله هر دستور: جریان‌های استاندارد</span></a></li>
+      <li><a class="toc-link" href="#s4"><span class="num">04</span><span>تغییر مسیر لوله‌ها (Redirection)</span></a></li>
+      <li><a class="toc-link" href="#s5"><span class="num">05</span><span>اتصال لوله‌ها به هم (Piping)</span></a></li>
+      <li><a class="toc-link" href="#s6"><span class="num">06</span><span>سناریوی عملی: چالش خط مقدم سرور</span></a></li>
+      <li><a class="toc-link" href="#s7"><span class="num">07</span><span>خواندن فایل: cat در برابر less</span></a></li>
+      <li><a class="toc-link" href="#s8"><span class="num">08</span><span>دیدن اول و آخر فایل: head و tail</span></a></li>
+      <li><a class="toc-link" href="#s9"><span class="num">09</span><span>پیدا کردن فایل‌ها و برنامه‌ها: find، which و whereis</span></a></li>
+      <li><a class="toc-link" href="#s10"><span class="num">10</span><span>شکارچیان الگو و برش داده (grep & cut)</span></a></li>
+      <li><a class="toc-link" href="#s11"><span class="num">11</span><span>آمارگیری سریع و شمارش خروجی (wc)</span></a></li>
+      <li><a class="toc-link" href="#s12"><span class="num">12</span><span>جمع‌بندی</span></a></li>
+      <li><a class="toc-link" href="#s13"><span class="num">13</span><span>ماموریت‌های این هفته</span></a></li>
+    </ul>
+  </aside>
+
+  <main>
+
+<section class="section fade-in" id="s1">
+<div class="section-head">
+<span class="section-num">01</span>
+<h2 class="section-title">لینوکس یک کارخانه است، نه یک انبار!</h2>
+</div>
+<div class="callout key"><span class="callout-label">در این جلسه چه یاد می‌گیریم؟</span>
+
+<ol>
+<li>می‌فهمیم هر دستور سه «لوله» دارد: ورودی، خروجی و خطا</li>
+<li>یاد می‌گیریم خروجی دستورها را در فایل ذخیره کنیم یا خطاها را جدا کنیم</li>
+<li>یاد می‌گیریم خروجی یک دستور را مستقیم به دستور بعدی بدهیم (پایپ)</li>
+<li>با ابزارهای جستجو و پردازش متن آشنا می‌شویم: <code>find</code>، <code>which</code>، <code>whereis</code>، <code>grep</code>، <code>cut</code> و <code>wc</code></li>
+</ol>
+</div>
+
+<p>
+        یک فایل لاگ بزرگ را تصور کنید: میلیون‌ها خط نوشته دارد. داخلش هزاران خط است و فقط
+        <strong>چند خط خطا (<bdi>ERROR</bdi>)</strong> وجود دارد. اگر بخواهید این فایل را در یک
+        ویرایشگر گرافیکی باز کنید، ممکن است کامپیوتر کند شود یا برنامه هنگ کند.
+      </p>
+<p>
+        راه‌حل لینوکس این است: به جای باز کردن کل فایل، داده را <strong>مرحله‌به‌مرحله</strong> فیلتر می‌کنیم.
+        دقیقاً مثل یک کارخانه: آب گل‌آلود وارد می‌شود و از چند فیلتر رد می‌شود تا در آخر یک قطره طلای خالص بماند.
+      </p>
+<h3>یک مثال کامل، خط به خط</h3>
+<p>
+        فرض کنید می‌خواهیم بفهمیم در فایل <code>system.log</code> چند خط خطا وجود دارد. این دستور را می‌نویسیم:
+      </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ cat system.log | tail -n 59 | grep "ERROR" | wc -l</pre>
+</div>
+<p>حالا ببینیم هر تکه چه کاری انجام می‌دهد:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>تکه</th><th>به زبان ساده چه می‌کند؟</th></tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cat system.log</code></td>
+<td>کل محتوای فایل را می‌خواند و بیرون می‌ریزد.</td>
+</tr>
+<tr>
+<td><code>tail -n 59</code></td>
+<td>از آن چیزی که گرفته، فقط ۵۹ خط آخر را نگه می‌دارد.</td>
+</tr>
+<tr>
+<td><code>grep "ERROR"</code></td>
+<td>فقط خطوطی را نگه می‌دارد که کلمه <code>ERROR</code> در آن‌ها باشد.</td>
+</tr>
+<tr>
+<td><code>wc -l</code></td>
+<td>تعداد خطوطی که تا اینجا باقی مانده را می‌شمارد.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>
+        نتیجه مثلاً عددی مثل <code>5734</code> است: یعنی در آن بخش از فایل، ۵۷۳۴ خط خطا وجود داشته.
+        بدون اینکه حتی یک بار فایل را «باز» کنیم!
+      </p>
+<div class="callout note">
+<span class="callout-label">نکته کلیدی</span>
+<p>
+          علامت <code>|</code> که بین دستورها می‌بینید، همان «تسمه نقاله» کارخانه است: خروجی دستور
+          سمت چپ را می‌گیرد و به عنوان ورودی به دستور سمت راست می‌دهد.
+        </p>
+</div>
+</section>
+
+<section class="section fade-in" id="s2">
+<div class="section-head">
+<span class="section-num">02</span>
+<h2 class="section-title">تفاوت Wildcard و Regex با مثال واقعی</h2>
+</div>
+<p>
+        اسم این دو تا قلمبه است، اما ماجرا خیلی ساده است. هر دو در واقع جواب یک سؤال‌اند،
+        فقط سؤال‌ها فرق دارند:
+      </p>
+<div class="table-wrap"><table><thead><tr><th>مورد</th><th>توضیح</th></tr></thead><tbody><tr><td>سؤال ۱: «کدوم فایل‌ها رو می‌خوام؟»</td><td>
+            ابزارش: <strong>Wildcard</strong><br/>
+            مثال: <code>ls *.jpg</code><br/>
+            یعنی «فایل‌هایی که اسمشون به <code>.jpg</code> ختم می‌شه رو نشون بده».
+          </td></tr><tr><td>سؤال ۲: «داخل فایل، کدوم خط‌ها رو می‌خوام؟»</td><td>
+            ابزارش: <strong>Regex</strong><br/>
+            مثال: <code>grep "ERROR" server.log</code><br/>
+            یعنی «از داخل فایل، خط‌هایی که کلمه <code>ERROR</code> دارن رو نشون بده».
+          </td></tr></tbody></table></div>
+<h3>Wildcard: دنبال الگو در <strong>اسم فایل‌ها</strong></h3>
+<p>فرض کنید داخل پوشه‌ای این فایل‌ها را داریم:</p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">پوشه فعلی</span></div>
+<pre>photo1.jpg
+photo2.jpg
+photo10.jpg
+notes.txt
+report.pdf</pre>
+</div>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ ls *.jpg      → photo1.jpg  photo2.jpg  photo10.jpg
+$ ls photo?.jpg → photo1.jpg  photo2.jpg
+$ ls photo[12].jpg → photo1.jpg  photo2.jpg</pre>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>نماد</th><th>معنی</th></tr>
+</thead>
+<tbody>
+<tr><td><code>*</code></td><td>هر تعداد کاراکتر (حتی صفر)</td></tr>
+<tr><td><code>?</code></td><td>فقط یک کاراکتر</td></tr>
+<tr><td><code>[abc]</code></td><td>یکی از حروف/اعداد داخل کروشه</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Regex: دنبال الگو در <strong>متن داخل فایل</strong></h3>
+<p>فرض کنید داخل فایل <code>server.log</code> این خطوط را داریم:</p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">محتوای server.log</span></div>
+<pre>INFO server started
+ERROR disk full
+INFO user login
+ERROR network down
+error2 retry failed</pre>
+</div>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ grep "ERROR" server.log
+ERROR disk full
+ERROR network down
+
+$ grep "ERROR.*full" server.log
+ERROR disk full
+
+$ grep "error[0-9]" server.log
+error2 retry failed</pre>
+</div>
+<div class="callout key">
+<span class="callout-label">قاعده یاد سپردن</span>
+<p>
+          دستور روی <strong>فایل‌ها</strong> کار می‌کند (<code>ls</code>، <code>cp</code>، <code>rm</code>) → <strong>Wildcard</strong><br/>
+          دستور <strong>داخل فایل</strong> را می‌گردد (<code>grep</code>، <code>sed</code>) → <strong>Regex</strong>
+</p>
+</div>
+</section>
+
+<section class="section fade-in" id="s3">
+<div class="section-head">
+<span class="section-num">03</span>
+<h2 class="section-title">سه لوله هر دستور: جریان‌های استاندارد</h2>
+</div>
+<p>
+        هر دستوری که در لینوکس اجرا می‌کنید، سه جریان استاندارد دارد:
+      </p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>شماره</th><th>نام</th><th>کارش</th><th>پیش‌فرض</th></tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td><bdi>STDIN</bdi> — ورودی</td>
+<td>داده‌ای که دستور می‌خواند</td>
+<td>کیبورد</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td><bdi>STDOUT</bdi> — خروجی موفق</td>
+<td>نتیجه‌ای که دستور تولید می‌کند</td>
+<td>صفحه نمایش</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><bdi>STDERR</bdi> — خروجی خطا</td>
+<td>پیام‌های خطا و هشدار</td>
+<td>صفحه نمایش</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>
+        چرا خطاها جدا از خروجی موفق هستند؟ تا بتوانیم اطلاعات مفید را در فایل لاگ ذخیره کنیم،
+        اما خطاها را روی صفحه ببینیم و سریع متوجه مشکل شویم.
+      </p>
+</section>
+
+<section class="section fade-in" id="s4">
+<div class="section-head">
+<span class="section-num">04</span>
+<h2 class="section-title">تغییر مسیر لوله‌ها (Redirection)</h2>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>نماد</th><th>معنی</th><th>توضیح ساده</th></tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&gt;</code></td>
+<td>رونویسی</td>
+<td>خروجی را در فایل می‌نویسد؛ محتوای قبلی پاک می‌شود.</td>
+</tr>
+<tr>
+<td><code>&gt;&gt;</code></td>
+<td>افزودن</td>
+<td>خروجی را به انتهای فایل اضافه می‌کند.</td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>ورودی از فایل</td>
+<td>به جای کیبورد، محتوای فایل را می‌خواند.</td>
+</tr>
+<tr>
+<td><code>2&gt;</code></td>
+<td>هدایت خطاها</td>
+<td>فقط پیام‌های خطا را به فایل می‌فرستد.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ ls -l &gt; file_list.txt
+$ echo "New log entry" &gt;&gt; system.log
+$ wc -l &lt; file_list.txt
+$ ls /root 2&gt; errors.log
+$ ls /root 2&gt; /dev/null</pre>
+</div>
+<div class="callout note">
+<span class="callout-label">سیاه‌چاله لینوکس: /dev/null</span>
+<p>
+<code>/dev/null</code> یک فایل ویژه است که هر چیزی به آن فرستاده شود، برای همیشه ناپدید می‌شود.
+        </p>
+</div>
+</section>
+
+<section class="section fade-in" id="s5">
+<div class="section-head">
+<span class="section-num">05</span>
+<h2 class="section-title">اتصال لوله‌ها به هم (Piping)</h2>
+</div>
+<p>
+        پایپینگ یعنی خروجی (<bdi>STDOUT</bdi>) یک دستور، مستقیم برود به ورودی (<bdi>STDIN</bdi>)
+        دستور بعدی. نمادش <code>|</code> است.
+      </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Pipeline</span></div>
+<pre>[ دستور اول ] ──خروجی──► | ──ورودی──► [ دستور دوم ]</pre>
+</div>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ ping -c 4 8.8.8.8 | grep "time="</pre>
+</div>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Output</span></div>
+<pre>64 bytes from 8.8.8.8: icmp_seq=1 ttl=115 time=14.2 ms</pre>
+</div>
+</section>
+
+<section class="section fade-in" id="s6">
+<div class="section-head">
+<span class="section-num">06</span>
+<h2 class="section-title">سناریوی عملی: چالش خط مقدم سرور</h2>
+</div>
+<p>
+        شما مدیر سرور هستید و از شما خواسته‌اند:
+        <strong>تعداد دقیق خطاهایی (<bdi>error</bdi>) که در ۱۰۰۰ خط آخر لاگ سیستم رخ داده را پیدا کنید.</strong>
+</p>
+<div class="table-wrap"><table><thead><tr><th>مورد</th><th>توضیح</th></tr></thead><tbody><tr><td>مرحله ۱: استخراج ۱۰۰۰ خط آخر</td><td><code>$ tail -n 1000 system.log</code></td></tr><tr><td>مرحله ۲: فیلتر کردن کلمه خطا</td><td><code>$ grep -i "error"</code></td></tr><tr><td>مرحله ۳: شمارش تعداد خطوط</td><td><code>$ wc -l</code></td></tr></tbody></table></div>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ tail -n 1000 system.log | grep -i "error" | wc -l
+142</pre>
+</div>
+<div class="callout key">
+<span class="callout-label">نکته</span>
+<p>
+          این ترکیب ساده در یک خط، جایگزین ساعت‌ها اسکرول کردن در فایل‌های چشمی می‌شود؛
+          جادوی خط لوله (<bdi>Pipeline</bdi>) همین است.
+        </p>
+</div>
+</section>
+
+<section class="section fade-in" id="s7">
+<div class="section-head">
+<span class="section-num">07</span>
+<h2 class="section-title">خواندن فایل: <code>cat</code> در برابر <code>less</code></h2>
+</div>
+<div class="table-wrap"><table><thead><tr><th>مورد</th><th>توضیح</th></tr></thead><tbody><tr><td><code>cat</code></td><td>
+            کل محتوا را یکجا روی صفحه می‌ریزد. مناسب فایل‌های کوچک.
+            <br/><br/>
+<strong>مثال:</strong> <code>cat file1.txt file2.txt &gt; combined.txt</code>
+</td></tr><tr><td><code>less</code></td><td>
+            فایل را صفحه‌به‌صفحه نشان می‌دهد. مناسب فایل‌های بزرگ.
+            <br/><br/>
+            کلیدها: <code>Space</code> صفحه بعد، <code>b</code> صفحه قبل، <code>g</code>/<code>G</code> ابتدا/انتها،
+            <code>/pattern</code> جستجو، <code>q</code> خروج.
+          </td></tr></tbody></table></div>
+<div class="callout warn">
+<span class="callout-label">هشدار</span>
+<p>
+          برای فایل‌های حجیم از <code>cat</code> استفاده نکنید؛ ترمینال را قفل می‌کند. از <code>less</code> استفاده کنید.
+        </p>
+</div>
+</section>
+
+<section class="section fade-in" id="s8">
+<div class="section-head">
+<span class="section-num">08</span>
+<h2 class="section-title">دیدن اول و آخر فایل: <code>head</code> و <code>tail</code></h2>
+</div>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre># ۲۰ خط اول فایل
+$ head -n 20 /var/log/syslog
+
+# ۵۰ خط آخر فایل
+$ tail -n 50 /var/log/syslog
+
+# پایش زنده: هر خط جدید همان لحظه چاپ می‌شود
+$ tail -f /var/log/syslog
+# خروج با Ctrl+C</pre>
+</div>
+<div class="callout note">
+<span class="callout-label">نکته</span>
+<p>
+          ترکیب <code>tail -f syslog | grep "ERROR"</code> یک رادار زنده برای دیدن خطاهای لحظه‌ای است.
+        </p>
+</div>
+</section>
+
+<section class="section fade-in" id="s9">
+<div class="section-head">
+<span class="section-num">09</span>
+<h2 class="section-title">پیدا کردن فایل‌ها و برنامه‌ها: <code>find</code>، <code>which</code> و <code>whereis</code></h2>
+</div>
+<p>
+        هر سه این دستورها «جستجو» می‌کنند، اما هر کدام دنبال چیز متفاوتی می‌گردند. اول این تفاوت را
+        در یک جمله یاد بگیریم:
+      </p>
+<div class="table-wrap"><table><thead><tr><th>مورد</th><th>توضیح</th></tr></thead><tbody><tr><td><code>find</code> → دنبال <strong>فایل و پوشه</strong> می‌گردد</td><td>
+            مثل یک رادار که کل هارد دیسک را می‌گردد و می‌گوید: «فایل‌هایی که اسمشان به <code>.log</code> ختم می‌شود کجا هستند؟»
+          </td></tr><tr><td><code>which</code> → دنبال <strong>خودِ برنامه</strong> می‌گردد</td><td>
+            وقتی دستور <code>ls</code> را می‌زنید، این برنامه واقعاً کجای هارد است؟ <code>which</code> مسیرش را نشان می‌دهد.
+          </td></tr><tr><td><code>whereis</code> → دنبال <strong>برنامه + راهنمایش</strong> می‌گردد</td><td>
+            مثل <code>which</code> است، اما علاوه بر خود برنامه، مسیر دفترچه راهنمای آن (<code>man</code>) را هم می‌دهد.
+          </td></tr></tbody></table></div>
+<h3>۱. دستور <code>find</code> — جستجوی فایل و پوشه در کل سیستم</h3>
+<p>
+        ساختار دستور <code>find</code> سه بخش دارد: <strong>از کجا بگردم؟</strong> + <strong>چه شرطی؟</strong>
+</p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ find  [مسیر شروع]  [شرط جستجو]</pre>
+</div>
+<p><strong>مثال ۱:</strong> پیدا کردن همه فایل‌های <code>.log</code> در پوشه فعلی و زیرپوشه‌هایش:</p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ find . -name "*.log"</pre>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>تکه</th><th>یعنی چه؟</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.</code></td><td>«از همین پوشه فعلی شروع کن» (و زیرپوشه‌هایش را هم بگرد)</td></tr>
+<tr><td><code>-name "*.log"</code></td><td>«فایل‌هایی را پیدا کن که اسمشان به <code>.log</code> ختم می‌شود»</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+<strong>مثال ۲:</strong> پیدا کردن <strong>پوشه‌ها</strong> با نام <code>docs</code> داخل پوشه <code>/home</code>،
+        بدون توجه به بزرگ یا کوچک بودن حروف:
+      </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ find /home -type d -iname "docs"</pre>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>تکه</th><th>یعنی چه؟</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/home</code></td><td>«از داخل پوشه home شروع کن»</td></tr>
+<tr><td><code>-type d</code></td><td>«فقط دنبال پوشه (Directory) بگرد، نه فایل» (حرف <code>d</code> مخفف directory است)</td></tr>
+<tr><td><code>-iname "docs"</code></td><td>«اسمش docs باشد، فرقی نمی‌کند Docs یا DOCS نوشته شده باشد»</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout note">
+<span class="callout-label">تفاوت <code>-name</code> و <code>-iname</code></span>
+<p>
+<code>-name</code> به بزرگ و کوچک حروف حساس است (مثلاً <code>Docs</code> با <code>docs</code> فرق دارد).
+          <code>-iname</code> حرف <code>i</code> اضافه دارد و یعنی «حساس نباش» (همان <bdi>case-insensitive</bdi>).
+        </p>
+</div>
+<h3>۲. دستور <code>which</code> — برنامه (فایل اجرایی) کجاست؟</h3>
+<p>
+        وقتی در ترمینال <code>ls</code> را می‌زنید، سیستم یک برنامه واقعی روی هارد اجرا می‌کند.
+        اگر بخواهید بدانید آن برنامه کجاست، از <code>which</code> استفاده می‌کنید:
+      </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ which ls
+/usr/bin/ls</pre>
+</div>
+<p>
+        یعنی: «برنامه <code>ls</code> در مسیر <code>/usr/bin/ls</code> قرار دارد».
+        فقط هم برای دستورها (برنامه‌های اجرایی) کار می‌کند، نه برای پیدا کردن مثلاً عکس یا فایل متنی شما.
+      </p>
+<h3>۳. دستور <code>whereis</code> — برنامه + راهنمای آن کجاست؟</h3>
+<p>
+<code>whereis</code> کامل‌تر از <code>which</code> است. هم مسیر برنامه اجرایی را می‌دهد، هم
+        مسیر فایل راهنمای آن (<bdi>man page</bdi>) را:
+      </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ whereis bash
+/usr/bin/bash /usr/share/man/man1/bash.1.gz</pre>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>بخش خروجی</th><th>چیست؟</th></tr>
+</thead>
+<tbody>
+<tr><td><code>/usr/bin/bash</code></td><td>خود برنامه اجرایی bash</td></tr>
+<tr><td><code>/usr/share/man/man1/bash.1.gz</code></td><td>فایل راهنمای bash (همان که با <code>man bash</code> باز می‌شود)</td></tr>
+</tbody>
+</table>
+</div>
+<h3>جمع‌بندی یک‌خطی</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>دستور</th><th>دنبال چه می‌گردد؟</th><th>مثال</th></tr>
+</thead>
+<tbody>
+<tr>
+<td><code>find</code></td>
+<td>فایل‌ها و پوشه‌ها در هر جای هارد</td>
+<td><code>find . -name "*.log"</code></td>
+</tr>
+<tr>
+<td><code>which</code></td>
+<td>مسیر فایل اجرایی یک دستور</td>
+<td><code>which ls</code> → <code>/usr/bin/ls</code></td>
+</tr>
+<tr>
+<td><code>whereis</code></td>
+<td>مسیر فایل اجرایی + فایل راهنما</td>
+<td><code>whereis bash</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout key">
+<span class="callout-label">قاعده ساده برای یاد سپردن</span>
+<p>
+          می‌خواهی <strong>فایل/پوشه</strong> پیدا کنی؟ → <code>find</code><br/>
+          می‌خواهی ببینی <strong>برنامه</strong> کجاست؟ → <code>which</code><br/>
+          می‌خواهی <strong>برنامه و راهنمایش</strong> را با هم ببینی؟ → <code>whereis</code>
+</p>
+</div>
+</section>
+
+<section class="section fade-in" id="s10">
+<div class="section-head">
+<span class="section-num">10</span>
+<h2 class="section-title">شکارچیان الگو و برش داده (<code>grep</code> &amp; <code>cut</code>)</h2>
+</div>
+<div class="table-wrap"><table><thead><tr><th>مورد</th><th>توضیح</th></tr></thead><tbody><tr><td><code>grep</code> — فیلتر کردن خطوط</td><td>
+            استخراج تمام خطوطی که شامل یک کلمه یا الگوی خاص هستند.
+            <br/><br/>
+<code>$ grep "error" system.log</code>
+</td></tr><tr><td><code>cut</code> — برش ستون‌ها</td><td>
+            استخراج ستون‌های خاص از یک فایل ساختاریافته.
+            <br/><br/>
+<code>$ cut -d ':' -f 1 /etc/passwd</code>
+<br/><br/>
+            خروجی: <code>root</code>، <code>daemon</code>، <code>bin</code>...
+          </td></tr></tbody></table></div>
+<h3>سوئیچ‌های مهم <code>grep</code></h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>سوئیچ</th><th>عملکرد</th></tr>
+</thead>
+<tbody>
+<tr><td><code>-i</code></td><td>جستجو بدون حساسیت به حروف</td></tr>
+<tr><td><code>-v</code></td><td>برعکس کردن (نمایش خطوطی که کلمه را <strong>ندارند</strong>)</td></tr>
+<tr><td><code>-n</code></td><td>نمایش شماره خط در خروجی</td></tr>
+</tbody>
+</table>
+</div>
+<h3>توضیح <code>cut</code> با مثال</h3>
+<p>
+        فایل <code>/etc/passwd</code> با علامت <code>:</code> از هم جدا شده است. با
+        <code>-d ':'</code> جداکننده را تعیین می‌کنیم و با <code>-f 1</code> می‌گوییم فقط
+        <strong>ستون اول</strong> (نام کاربری) را نشان بده:
+      </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ cut -d ':' -f 1 /etc/passwd
+root
+daemon
+bin</pre>
+</div>
+</section>
+
+<section class="section fade-in" id="s11">
+<div class="section-head">
+<span class="section-num">11</span>
+<h2 class="section-title">آمارگیری سریع و شمارش خروجی (<code>wc</code>)</h2>
+</div>
+<p>
+        دستور <bdi>Word Count</bdi> (<code>wc</code>) ابزار اصلی برای تبدیل داده‌های متنی به اعداد قابل تحلیل است.
+      </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ wc system.log
+1500    45000    300000    system.log
+# خطوط   کلمات    بایت‌ها</pre>
+</div>
+<h3>سوئیچ‌های طلایی در پایپینگ</h3>
+<div class="table-wrap"><table><thead><tr><th>مورد</th><th>توضیح</th></tr></thead><tbody><tr><td>شمارش تعداد خطوط (<code>-l</code>)</td><td>
+<code>$ ls -l /etc | wc -l</code>
+</td></tr><tr><td>شمارش تعداد کلمات (<code>-w</code>)</td><td>
+<code>$ wc -w system.log</code>
+</td></tr></tbody></table></div>
+</section>
+
+<section class="section fade-in" id="s12">
+<div class="section-head">
+<span class="section-num">12</span>
+<h2 class="section-title">جمع‌بندی</h2>
+</div>
+<h3>جمع‌بندی ماموریت امروز (<bdi>Takeaways</bdi>)</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>موضوع</th><th>خلاصه</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>تفاوت ابزارها</td>
+<td><strong>Wildcards</strong> برای پیدا کردن فایل‌ها، <strong>Regex</strong> برای داخل متن‌ها.</td>
+</tr>
+<tr>
+<td>معماری I/O</td>
+<td>ورودی (0)، خروجی موفق (1) و خروجی خطا (2) کاملاً مجزا و قابل کنترل (<code>&gt;</code>) هستند.</td>
+</tr>
+<tr>
+<td>پایپینگ (<code>|</code>)</td>
+<td>چسباندن ابزارهای کوچک برای ساخت راه‌حل‌های پردازشی بزرگ.</td>
+</tr>
+<tr>
+<td>چاقوی سوئیسی متن</td>
+<td><code>cat</code> (ریختن کامل)، <code>less</code> (مطالعه امن)، <code>head/tail</code> (برش)، <code>grep</code> (جستجو) و <code>wc</code> (آمارگیری).</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout key">
+<span class="callout-label">نقل‌قول پایانی</span>
+<p>
+          «در معماری لینوکس همه‌چیز یک فایل است، و تسلط بر پردازش متن، قدرت مطلق شماست.»
+        </p>
+</div>
+
+</section>
+
+    <section class="section fade-in" id="s13"><div class="section-head"><span class="section-num">13</span><h2 class="section-title">ماموریت‌های این هفته</h2></div>
+      <div class="callout note"><span class="callout-label">پرسش‌ها</span>
+
+<ol>
+<li>
+<strong>چالش ۱: کاوش در راهنما (Exploring manual)</strong> — با خواندن <code>man grep</code> آپشنی را پیدا کنید
+            که کار <code>grep | wc -l</code> را به تنهایی انجام دهد (یعنی فقط تعداد تطابق‌ها را در خروجی چاپ کند).
+          </li>
+<li>
+<strong>چالش ۲: جستجوی عمیق (Deep Search)</strong> — دستوری بنویسید که کل پوشه <code>/etc</code> و تمام
+            زیرشاخه‌های آن را به صورت بازگشتی جستجو کرده و فایل‌های با پسوند <code>.conf</code> را پیدا کند.
+            (نیاز به دستور <code>find</code>)
+          </li>
+<li>
+<strong>چالش ۳: برش دقیق (Precise Cut)</strong> — شما یک فایل بزرگ به نام <code>data.csv</code> دارید.
+            با ترکیب <code>head</code> و <code>tail</code> و دستورات پایپ (<code>|</code>) کاری کنید که دقیقاً فقط
+            خط ۱۰۰۰ تا ۱۰۱۰ روی صفحه چاپ شود.
+          </li>
+</ol>
+</div>
+      <div class="callout key"><span class="callout-label">پاسخ ماموریت‌ها</span>
+
+<ol>
+<li>
+<strong>پاسخ چالش ۱: کاوش در راهنما</strong>
+<p>
+              آپشن مورد نظر <code>-c</code> (مخفف <bdi>count</bdi>) است. با اجرای <code>man grep</code> و جستجوی
+              <code>-c</code> می‌بینید که فقط تعداد خطوط منطبق را چاپ می‌کند:
+            </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ grep -c -i "error" system.log
+142</pre>
+</div>
+<p>
+              یعنی به جای <code>grep -i "error" system.log | wc -l</code> می‌توان فقط از <code>grep -c</code> استفاده کرد.
+            </p>
+</li>
+<li>
+<strong>پاسخ چالش ۲: جستجوی عمیق</strong>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash</span></div>
+<pre>$ find /etc -type f -name "*.conf"</pre>
+</div>
+<p>
+<code>find</code> به صورت پیش‌فرض بازگشتی (<bdi>recursive</bdi>) عمل می‌کند، یعنی تمام زیرشاخه‌های
+              <code>/etc</code> را هم می‌گردد. <code>-type f</code> یعنی فقط فایل‌های معمولی (نه دایرکتوری) و
+              <code>-name "*.conf"</code> یعنی فایل‌هایی که نامشان به <code>.conf</code> ختم می‌شود.
+              نسخه ساده‌تر: <code>find /etc -name "*.conf"</code>.
+            </p>
+</li>
+<li>
+<strong>پاسخ چالش ۳: برش دقیق</strong>
+<p>
+              برای چاپ خطوط ۱۰۰۰ تا ۱۰۱۰ (یعنی ۱۱ خط)، دو روش رایج وجود دارد:
+            </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash — روش ۱</span></div>
+<pre>$ head -n 1010 data.csv | tail -n 11</pre>
+</div>
+<p>
+              اول ۱۰۱۰ خط اول را با <code>head</code> می‌گیریم، سپس از آن ۱۱ خط آخر را با <code>tail</code>
+              برمی‌داریم که دقیقاً خطوط ۱۰۰۰ تا ۱۰۱۰ می‌شوند.
+            </p>
+<div class="code-block">
+<div class="code-block-header"><span class="code-block-lang">Bash — روش ۲</span></div>
+<pre>$ tail -n +1000 data.csv | head -n 11</pre>
+</div>
+<p>
+              در روش دوم <code>tail -n +1000</code> از خط ۱۰۰۰ به بعد را می‌گیرد و <code>head -n 11</code>
+              فقط ۱۱ خط اول آن را نگه می‌دارد؛ نتیجه همان خطوط ۱۰۰۰ تا ۱۰۱۰ است.
+            </p>
+</li>
+</ol>
+</div></section>
+<nav class="part-nav">
+      <a class="part-nav-btn" href="part-02.html">
+        <span class="arrow">&#8594;</span>
+        قسمت قبلی
+      </a>
+      <a class="part-nav-btn home" href="index.html">
+        فهرست مطالب
+      </a>
+      <a class="part-nav-btn" href="part-04.html">
+        قسمت بعدی
+        <span class="arrow">&#8592;</span>
+      </a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="doc-footer">
+  <div class="footer-name">مهران غلامی مقدم</div>
+  <a class="author-link" href="https://github.com/Mehran00programmer" target="_blank" rel="noopener noreferrer" aria-label="گیت‌هاب مهران غلامی مقدم">
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+    </svg>
+    github.com/Mehran00programmer
+  </a>
+</footer>
+
+<button class="back-to-top" type="button" aria-label="بازگشت به بالا">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 13V3"/>
+    <polyline points="3 8 8 3 13 8"/>
+  </svg>
+</button>
+
+<button class="theme-toggle" type="button" aria-label="تغییر تم">
+  <svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 9.5A6 6 0 0 1 6.5 2 6 6 0 1 0 14 9.5z"/>
+  </svg>
+  <svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="8" cy="8" r="3"/>
+    <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M13 3l-1.5 1.5M4.5 11.5L3 13"/>
+  </svg>
+</button>
+
+<script src="assets/app.js"></script>
+
+</body>
+</html>
